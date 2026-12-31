@@ -42,6 +42,6 @@ Status: **v1**.
 - **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). v0.1: 28 KB.
 - **Q2** Lighthouse 95+ for performance, accessibility and best practices (CI).
 - **Q3** axe finds no WCAG 2.2 AA violations on the main screen and the import dialog (e2e).
-- **Q4** 44 px targets, keyboard use (← → pick), light and dark, reduced motion, forced colors.
+- **Q4** 44 px targets, keyboard use (← → pick), the Sage design in light and dark (ADR 6), reduced motion, forced colors.
 - **E11** Nothing is accepted until saved data has loaded, so a tap on the demo can't overwrite a returning reader's ranking. (manual)
 - **E12** A read-only tab can't import, restore, clear or change covers. (manual)

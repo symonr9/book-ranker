@@ -1,6 +1,7 @@
 /*
- * Three soft candidate looks. Fonts are bundled (SIL Open Font License, latin only; other scripts fall
- * back to system fonts), so nothing is requested from a font service.
+ * The Sage design: soft white and sage green, Figtree throughout, in light and dark.
+ * Figtree is bundled (SIL Open Font License, latin only; other scripts fall back to system fonts),
+ * so nothing is requested from a font service. data-look="sage" is set on <html> in index.html.
  */
 @font-face {
   font-family: 'BR Figtree';
@@ -8,20 +9,7 @@
   font-weight: 300 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'BR Nunito';
-  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 200 1000;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BR Literata';
-  src: url('@fontsource-variable/literata/files/literata-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 200 900;
-  font-display: swap;
-}
 
-/* A. Sage: soft white and sage green, Figtree throughout. */
 :root[data-look='sage'] {
   --bg: light-dark(#f5f7f2, #171b18);
   --card: light-dark(#ffffff, #212722);
@@ -36,35 +24,7 @@
   --sans: 'BR Figtree', system-ui, sans-serif;
 }
 
-/* B. Lavender: pale lavender and periwinkle, rounded Nunito. */
-:root[data-look='lavender'] {
-  --bg: light-dark(#f6f4fc, #1a1823);
-  --card: light-dark(#ffffff, #24212f);
-  --ink: light-dark(#2a2540, #ece9f7);
-  --mute: light-dark(#666085, #aba5c6);
-  --line: light-dark(#e4dff3, #363047);
-  --chip: light-dark(#ece8fa, #2e2a3d);
-  --acc: light-dark(#5b4fc9, #aba1f2);
-  --acc-ink: light-dark(#ffffff, #1a1823);
-  --tile-l: light-dark(87%, 28%);
-  --serif: 'BR Nunito', system-ui, sans-serif;
-  --sans: 'BR Nunito', system-ui, sans-serif;
-}
 
-/* C. Rose: warm blush and dusty rose, Literata (a serif made for reading) with Figtree. */
-:root[data-look='rose'] {
-  --bg: light-dark(#fbf5f3, #1e1919);
-  --card: light-dark(#ffffff, #2a2323);
-  --ink: light-dark(#3a2a2b, #f2e8e6);
-  --mute: light-dark(#7a6463, #bba7a4);
-  --line: light-dark(#eee1dd, #3a3030);
-  --chip: light-dark(#f5e8e4, #332a2a);
-  --acc: light-dark(#b24a63, #eb93a7);
-  --acc-ink: light-dark(#ffffff, #1e1919);
-  --tile-l: light-dark(87%, 28%);
-  --serif: 'BR Literata', Georgia, serif;
-  --sans: 'BR Figtree', system-ui, sans-serif;
-}
 
 /* Shared soft treatment: rounded corners, gentle shadows, light panels, quiet borders. */
 :root[data-look] {
@@ -161,17 +121,3 @@
   box-shadow: none;
 }
 
-.look-picker {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0 0 14px;
-  font-size: 14px;
-  color: var(--mute);
-}
-.look-picker button[aria-pressed='true'] {
-  background: var(--acc);
-  color: var(--acc-ink);
-  border-color: var(--acc);
-}

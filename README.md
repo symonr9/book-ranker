@@ -62,7 +62,7 @@ npm run test:e2e
 - [SPEC.md](docs/SPEC.md): every requirement and edge case, each traced to tests
 - [ALGORITHM.md](docs/ALGORITHM.md): why binary insertion, the star prior and the decision log
 - [AI-WORKFLOW.md](docs/AI-WORKFLOW.md): how this was built with an AI agent, and the gates
-- [ADR](docs/ADR): decisions on stack, storage, covers, hosting and the shared core
+- [ADR](docs/ADR): decisions on stack, storage, covers, hosting, the shared core and the design
 - [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md)
 
 ## Credits

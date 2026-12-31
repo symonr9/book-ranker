@@ -23,8 +23,6 @@
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",
-    "@fontsource-variable/literata": "^6.0.3",
-    "@fontsource-variable/nunito": "^6.0.2",
     "papaparse": "^5.7.2",
     "preact": "^11.3.0",
     "valibot": "^1.6.0"

@@ -13,7 +13,6 @@ import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
 import { ShareDialog } from './ShareDialog';
-import { LookPicker } from './look';
 import { demoState, useLibrary } from './useLibrary';
 
 const AUTHOR = 'Symon';
@@ -193,7 +192,6 @@ export function App({ store }: { store: Store }) {
   return (
     <CoversProvider value={covers}>
       <main class={placing ? 'placing' : ''}>
-        <LookPicker />
         <header>
           <h1>Book Ranker</h1>
           <p class="sub">Rank every book you've read, two at a time. Everything stays in this browser.</p>
