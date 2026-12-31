@@ -10,7 +10,7 @@ no account, no server, no tracking.
 - **Head to head:** pick the book you liked more until each new book finds its exact spot.
 - **Smart about effort:** your star ratings narrow each search, and a "top 25" goal ranks 2,000 books in about 2,400 picks instead of 19,000.
 - **Your shelves as filters:** rank within a shelf or a star rating; it's still one ranking underneath.
-- **Ratings by category and notes:** tap a book to rate its writing, story or ideas, characters, pacing and impact, and keep a private note.
+- **Ratings by category and notes:** open a book's menu to rate its writing, story or ideas, characters, pacing and impact, and keep a private note.
 - **Share:** a top 10 or top 25 picture with covers, ready for the share sheet.
 - **Surprises:** the books you ranked far above or below their stars.
 - **Private by design:** your file is read in the browser and never uploaded. Covers are optional.

@@ -365,3 +365,25 @@ textarea {
 .row.end form {
   display: contents;
 }
+
+/* Each row: the book (tap to move) and its menu button (ratings and notes). */
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 4px;
+}
+:root[data-look] .details-btn {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--mute);
+  border-radius: 10px;
+}
+:root[data-look] .details-btn:hover {
+  background: var(--chip);
+  color: var(--ink);
+}

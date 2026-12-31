@@ -16,7 +16,7 @@ Status: **v1**.
 - **P10** Backup and restore as a JSON file; Clear everything. (unit/merge-backup)
 - **P11** Surprises: books ranked at least a fifth of the list (3+ places) from their stars' position. (unit/merge-backup)
 - **P12** Covers from Open Library, asked once at import, with title tiles as fallback. (ui, manual)
-- **P13** Tap a book for its card: five optional category ratings (Writing, Story or ideas, Characters, Pacing, Impact), a private note (2,000 characters, line breaks kept) and Move. Kept beside the log, so they never change the ranking or Undo; carried through re-imports and backups (backup v2; v1 files still restore). (unit/details, ui/app.test)
+- **P13** Tapping a book starts a move; its menu button opens its card: five optional category ratings (Writing, Story or ideas, Characters, Pacing, Impact), a private note (2,000 characters, line breaks kept) and Move. Kept beside the log, so they never change the ranking or Undo; carried through re-imports and backups (backup v2; v1 files still restore). (unit/details, ui/app.test)
 - **P14** Installable web app (manifest, icons, no service worker) so Safari keeps the data of a Home Screen app; persistent storage is requested; a weekly reminder offers a backup when something changed since the last one. (unit/details, manual on iPhone)
 - **P15** Shelf and star filters fold behind an icon button; the year chips stay in view. (ui/app.test)
 

@@ -17,7 +17,7 @@ import { ImportDialog, type ImportChoice } from './ImportDialog';
 import { ShareDialog } from './ShareDialog';
 import { BookCard } from './BookCard';
 import { InstallDialog, isIOS, isStandalone, type InstallPrompt } from './InstallDialog';
-import { BookIcon, CloseIcon, FilterIcon, HiddenIcon, HomeIcon, ImageIcon, ImportIcon, MoreIcon, RestoreIcon, SaveIcon, ShareIcon, TrashIcon, UndoIcon } from './icons';
+import { BookIcon, CloseIcon, MoreVIcon, FilterIcon, HiddenIcon, HomeIcon, ImageIcon, ImportIcon, MoreIcon, RestoreIcon, SaveIcon, ShareIcon, TrashIcon, UndoIcon } from './icons';
 import { demoState, useLibrary } from './useLibrary';
 
 const AUTHOR = 'Symon';
@@ -173,10 +173,10 @@ export function App({ store }: { store: Store }) {
               <button
                 type="button"
                 class="book-btn"
-                aria-pressed={moving === b.id ? true : undefined}
-                aria-haspopup={moving === b.id ? undefined : 'dialog'}
-                aria-label={`${i + 1}. ${b.title} by ${b.author}. ${moving === b.id ? 'Moving. Choose a spot, or tap again to cancel.' : 'Open ratings and notes.'}`}
-                onClick={() => (moving === b.id ? setMoving(null) : setCard(b.id))}
+                aria-pressed={moving === b.id}
+                aria-label={`${i + 1}. ${b.title} by ${b.author}. ${moving === b.id ? 'Moving. Choose a spot, or tap again to cancel.' : 'Tap to move.'}`}
+                disabled={locked}
+                onClick={() => setMoving((m) => (m === b.id ? null : b.id))}
               >
                 <span class="n">
                   {i + 1}
@@ -206,13 +206,16 @@ export function App({ store }: { store: Store }) {
                   )}
                 </span>
               </button>
+              <button type="button" class="details-btn" aria-label={`Ratings and notes for ${b.title}`} title="Ratings and notes" onClick={() => setCard(b.id)}>
+                <MoreVIcon />
+              </button>
             </li>
             {placing && <Gap k={i + 1} onPick={(k) => placeRef.current(k)} />}
           </Fragment>
         ))}
       </ol>
     ),
-    [lib.orderVersion, filter, placing, moving, label, details],
+    [lib.orderVersion, filter, placing, moving, label, details, locked],
   );
 
   const s = useMemo(() => surprises(r.ranked, byId), [r, byId, lib.version]);
@@ -378,7 +381,7 @@ export function App({ store }: { store: Store }) {
         {!turn && !moving && (
           <p class="done">
             {v.visible.length
-              ? `All ${v.visible.length}${label ? ` ${label}` : ''} books placed${topN && v.below.length ? `, with your top ${topN} found` : ''}. Tap a book to rate it or move it.`
+              ? `All ${v.visible.length}${label ? ` ${label}` : ''} books placed${topN && v.below.length ? `, with your top ${topN} found` : ''}. Tap a book to move it, or its menu for ratings and notes.`
               : 'No books here yet.'}
           </p>
         )}

@@ -76,7 +76,7 @@ describe('App', () => {
     const store = memoryStore();
     await act(() => render(<App store={store} />, root));
     await flush();
-    await act(() => root.querySelector<HTMLButtonElement>('li.book .book-btn')!.click());
+    await act(() => root.querySelector<HTMLButtonElement>('li.book .details-btn')!.click());
     const dlg = document.querySelector('dialog[open]') as HTMLDialogElement;
     expect(dlg.textContent).toContain('Your ratings');
     await act(() => btn(dlg, 'Writing: 4 of 5').click());
@@ -102,5 +102,15 @@ describe('App', () => {
     await act(() => btn(root, 'Shelf and star filters').click());
     expect(panel.hidden).toBe(false);
   });
-});
 
+  it('tapping a book row starts a move; its menu button opens the card', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    await act(() => render(<App store={memoryStore()} />, root));
+    await flush();
+    const row = root.querySelector<HTMLButtonElement>('li.book .book-btn')!;
+    await act(() => row.click());
+    expect(root.querySelector('li.book.sel')).not.toBeNull();
+    expect(document.querySelector('dialog[open] .scores')).toBeNull();
+  });
+});

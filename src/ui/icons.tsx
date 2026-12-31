@@ -102,3 +102,10 @@ export const HomeIcon = () => (
     <path d="M12 8v6M9 11h6" />
   </svg>
 );
+export const MoreVIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <circle cx="12" cy="5" r="1" />
+    <circle cx="12" cy="12" r="1" />
+    <circle cx="12" cy="19" r="1" />
+  </svg>
+);
