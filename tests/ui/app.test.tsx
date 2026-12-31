@@ -69,4 +69,38 @@ describe('App', () => {
     await act(() => gaps[0]!.click());
     expect(root.querySelectorAll('li.book')).toHaveLength(13);
   });
+
+  it('opens a book card from the list, saves ratings and a note', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const store = memoryStore();
+    await act(() => render(<App store={store} />, root));
+    await flush();
+    await act(() => root.querySelector<HTMLButtonElement>('li.book .book-btn')!.click());
+    const dlg = document.querySelector('dialog[open]') as HTMLDialogElement;
+    expect(dlg.textContent).toContain('Your ratings');
+    await act(() => btn(dlg, 'Writing: 4 of 5').click());
+    await act(() => btn(dlg, 'Impact: 5 of 5').click());
+    const ta = dlg.querySelector('textarea')!;
+    ta.value = 'The ending stayed with me.';
+    await act(() => void ta.dispatchEvent(new Event('input', { bubbles: true })));
+    await act(() => btn(dlg, 'Done').click());
+    await act(() => dlg.close());
+    await new Promise((r) => setTimeout(r, 500));
+    const saved = [...(store.saved?.details.values() ?? [])][0];
+    expect(saved).toEqual({ note: 'The ending stayed with me.', scores: { writing: 4, impact: 5 } });
+    expect(root.querySelector('li.book .yours')?.textContent).toContain('yours 4.5');
+  });
+
+  it('keeps shelf filters folded until the filter button opens them', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    await act(() => render(<App store={memoryStore()} />, root));
+    await flush();
+    const panel = root.querySelector<HTMLElement>('#filters')!;
+    expect(panel.hidden).toBe(true);
+    await act(() => btn(root, 'Shelf and star filters').click());
+    expect(panel.hidden).toBe(false);
+  });
 });
+

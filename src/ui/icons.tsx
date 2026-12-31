@@ -79,3 +79,26 @@ export const BookIcon = () => (
     <path d="M8 7h7" />
   </svg>
 );
+export const MoveIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="m8 7 4-4 4 4" />
+    <path d="M12 3v18" />
+    <path d="m8 17 4 4 4-4" />
+  </svg>
+);
+export const FilterIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M3 5h18l-7 8v6l-4 2v-8Z" />
+  </svg>
+);
+export const CloseIcon = () => (
+  <svg {...base} width={16} height={16}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);
+export const HomeIcon = () => (
+  <svg {...base}>
+    <rect x="5" y="2" width="14" height="20" rx="3" />
+    <path d="M12 8v6M9 11h6" />
+  </svg>
+);

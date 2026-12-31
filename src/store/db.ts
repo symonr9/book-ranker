@@ -1,13 +1,19 @@
-import type { Book, Entry } from '../core/types';
+import type { Book, Details, Entry } from '../core/types';
+import type { BackupInfo } from '../core/reminder';
+import { carryDetails } from '../core/details';
 
 /** Everything Book Ranker keeps. All of it lives in this browser, nowhere else. */
 export interface Saved {
-  schema: 1;
+  schema: 2;
   source: 'demo' | 'import';
   books: Book[];
   log: Entry[];
   /** null = not asked yet. */
   coversOn: boolean | null;
+  /** Notes and detailed ratings by book id (schema 2). */
+  details: Map<string, Details>;
+  /** For the weekly backup reminder (schema 2). */
+  backup: BackupInfo;
 }
 
 export interface Store {
@@ -56,14 +62,26 @@ function run<T>(db: IDBDatabase, store: string, mode: IDBTransactionMode, fn: (s
 /** Migrations from older saved formats go here, one per schema version. */
 export function migrate(raw: unknown): Saved | null {
   if (!raw || typeof raw !== 'object') return null;
-  const s = raw as Partial<Saved>;
-  if (s.schema !== 1 || !Array.isArray(s.books) || !Array.isArray(s.log)) return null;
+  const s = raw as Record<string, unknown>;
+  if ((s.schema !== 1 && s.schema !== 2) || !Array.isArray(s.books) || !Array.isArray(s.log)) return null;
+  const books = s.books as Book[];
+  // Schema 1 had no notes or ratings and no reminder state; both start empty.
+  const details = s.details instanceof Map ? carryDetails(s.details as Map<string, Details>, new Map(), new Set(books.map((b) => b.id))) : new Map<string, Details>();
+  const b = (s.backup && typeof s.backup === 'object' ? s.backup : {}) as Record<string, unknown>;
+  const num = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : undefined);
+  const backup: BackupInfo = {};
+  if (num(b.last) !== undefined) backup.last = num(b.last);
+  if (num(b.snoozed) !== undefined) backup.snoozed = num(b.snoozed);
+  if (num(b.since) !== undefined) backup.since = num(b.since);
+  if (b.dirty === true) backup.dirty = true;
   return {
-    schema: 1,
+    schema: 2,
     source: s.source === 'import' ? 'import' : 'demo',
-    books: s.books,
-    log: s.log,
+    books,
+    log: s.log as Entry[],
     coversOn: typeof s.coversOn === 'boolean' ? s.coversOn : null,
+    details,
+    backup,
   };
 }
 
@@ -92,10 +110,11 @@ export function idbStore(): Store {
 }
 
 /** In-memory store for tests and for browsers where IndexedDB is unavailable (some private modes). */
-export function memoryStore(initial: Saved | null = null): Store & { saved: Saved | null } {
+export function memoryStore(initial: unknown = null): Store & { saved: Saved | null } {
   const covers = new Map<string, CoverRecord>();
   const m = {
-    saved: initial,
+    // Goes through migrate like a real load, so tests can start from an older saved format.
+    saved: migrate(initial),
     async load() {
       return m.saved ? structuredClone(m.saved) : null;
     },

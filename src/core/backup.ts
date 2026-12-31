@@ -1,6 +1,7 @@
 import * as v from 'valibot';
-import type { Book, Entry } from './types';
+import { CATEGORIES, NOTE_MAX, type Book, type Details, type Entry } from './types';
 import { cleanText } from './import/normalize';
+import { carryDetails } from './details';
 
 /**
  * A backup file is untrusted input, exactly like an import: someone may hand-edit it or send a
@@ -31,27 +32,48 @@ const EntrySchema = v.variant('t', [
   v.object({ t: v.literal('back'), id: Id }),
 ]);
 
+const ScoreSchema = v.picklist([1, 2, 3, 4, 5]);
+const ScoresSchema = v.object(Object.fromEntries(CATEGORIES.map((c) => [c.key, v.optional(ScoreSchema)])) as Record<(typeof CATEGORIES)[number]['key'], v.OptionalSchema<typeof ScoreSchema, undefined>>);
+// Details are a list of { id, ... } in the file, not an object keyed by id, so no id can land
+// on an object property like __proto__.
+const DetailSchema = v.object({
+  id: Id,
+  note: v.optional(v.pipe(v.string(), v.maxLength(NOTE_MAX * 2), v.transform((s) => cleanText(s, NOTE_MAX, true)))),
+  scores: v.optional(ScoresSchema),
+});
+
 export const BackupSchema = v.object({
   app: v.literal('book-ranker'),
-  version: v.literal(1),
+  // Version 1 files (before notes and ratings) still restore.
+  version: v.picklist([1, 2]),
   exportedAt: v.optional(Text(40)),
   books: v.pipe(v.array(BookSchema), v.maxLength(20_000)),
   log: v.pipe(v.array(EntrySchema), v.maxLength(500_000)),
+  details: v.optional(v.pipe(v.array(DetailSchema), v.maxLength(20_000))),
 });
+
+export type DetailRow = { id: string } & Details;
 
 export interface Backup {
   app: 'book-ranker';
-  version: 1;
+  version: 2;
   exportedAt?: string;
   books: Book[];
   log: Entry[];
+  details: DetailRow[];
 }
 
-export function makeBackup(books: Book[], log: Entry[], now = new Date()): Backup {
-  return { app: 'book-ranker', version: 1, exportedAt: now.toISOString(), books, log };
+export interface Restored {
+  books: Book[];
+  log: Entry[];
+  details: Map<string, Details>;
 }
 
-export function readBackup(text: string): { ok: true; value: Backup } | { ok: false; message: string } {
+export function makeBackup(books: Book[], log: Entry[], details: ReadonlyMap<string, Details> = new Map(), now = new Date()): Backup {
+  return { app: 'book-ranker', version: 2, exportedAt: now.toISOString(), books, log, details: [...details].map(([id, d]) => ({ id, ...d })) };
+}
+
+export function readBackup(text: string): { ok: true; value: Restored } | { ok: false; message: string } {
   if (text.length > 50 * 1024 * 1024) return { ok: false, message: 'That backup file is too large.' };
   let raw: unknown;
   try {
@@ -69,5 +91,10 @@ export function readBackup(text: string): { ok: true; value: Backup } | { ok: fa
     if (ids.has(b.id)) return { ok: false, message: 'That backup file lists a book twice, so nothing was changed.' };
     ids.add(b.id);
   }
-  return { ok: true, value: r.output as Backup };
+  const details = carryDetails(
+    new Map((r.output.details ?? []).map(({ id, ...d }) => [id, d as Details])),
+    new Map(),
+    ids,
+  );
+  return { ok: true, value: { books: r.output.books as Book[], log: r.output.log as Entry[], details } };
 }

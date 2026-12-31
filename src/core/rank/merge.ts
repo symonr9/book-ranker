@@ -12,6 +12,8 @@ export interface MergeResult {
   missing: number;
   /** Unranked books not in the new file, dropped (moved to to-read on Goodreads, say). */
   dropped: number;
+  /** Old id to new id for the rematched books, so notes and ratings can follow them. */
+  idMap: Map<string, string>;
 }
 
 function rewrite(e: Entry, map: ReadonlyMap<string, string>): Entry {
@@ -75,5 +77,6 @@ export function mergeImport(oldBooks: readonly Book[], newBooks: readonly Book[]
     rematched: map.size,
     missing: kept.length,
     dropped,
+    idMap: map,
   };
 }

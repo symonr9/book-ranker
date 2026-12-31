@@ -16,6 +16,9 @@ Status: **v1**.
 - **P10** Backup and restore as a JSON file; Clear everything. (unit/merge-backup)
 - **P11** Surprises: books ranked at least a fifth of the list (3+ places) from their stars' position. (unit/merge-backup)
 - **P12** Covers from Open Library, asked once at import, with title tiles as fallback. (ui, manual)
+- **P13** Tap a book for its card: five optional category ratings (Writing, Story or ideas, Characters, Pacing, Impact), a private note (2,000 characters, line breaks kept) and Move. Kept beside the log, so they never change the ranking or Undo; carried through re-imports and backups (backup v2; v1 files still restore). (unit/details, ui/app.test)
+- **P14** Installable web app (manifest, icons, no service worker) so Safari keeps the data of a Home Screen app; persistent storage is requested; a weekly reminder offers a backup when something changed since the last one. (unit/details, manual on iPhone)
+- **P15** Shelf and star filters fold behind an icon button; the year chips stay in view. (ui/app.test)
 
 ## Limits and edge cases
 - **E1** Files over 20 MB or 20,000 rows are refused before parsing all of them. (unit/import)
@@ -34,14 +37,14 @@ Status: **v1**.
 - **S2** Backup files are validated with valibot; ids are restricted to `[\w:.-]{1,40}`. (unit/merge-backup)
 - **S3** Network only in `src/covers`; no referrer; credentials omitted. (lint)
 - **S4** CSP, Referrer-Policy, Permissions-Policy, nosniff, COOP and HSTS sent by Netlify (`netlify.toml`).
-- **S5** Reviews and private notes are never stored. (unit/import)
+- **S5** Goodreads reviews and private notes are never imported. The reader's own Book Ranker notes are cleaned of control and bidi characters, and backup details are a list of `{ id, … }` kept in a Map, so no id can become an object property such as `__proto__`. (unit/import, unit/details)
 
 - **S6** `src/core` has no DOM, storage, network or Preact, so the future Expo app can share it. (lint)
 
 ## Quality targets
-- **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). v0.1: 28 KB.
+- **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). Now 33 KB.
 - **Q2** Lighthouse 95+ for performance, accessibility and best practices (CI).
 - **Q3** axe finds no WCAG 2.2 AA violations on the main screen and the import dialog (e2e).
-- **Q4** 44 px targets, keyboard use (← → pick), the Sage design in light and dark (ADR 6), reduced motion, forced colors.
+- **Q4** Targets of at least 32 px (WCAG 2.2 AA asks for 24), keyboard use (← → pick), the Sage design in light and dark (ADR 6), reduced motion, forced colors.
 - **E11** Nothing is accepted until saved data has loaded, so a tap on the demo can't overwrite a returning reader's ranking. (manual)
 - **E12** A read-only tab can't import, restore, clear or change covers. (manual)

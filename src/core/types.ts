@@ -43,3 +43,26 @@ export interface Filter {
 }
 
 export type TopN = 0 | 10 | 25;
+
+/** The optional detailed ratings, one to five stars each. */
+export const CATEGORIES = [
+  { key: 'writing', label: 'Writing' },
+  { key: 'story', label: 'Story or ideas' },
+  { key: 'characters', label: 'Characters' },
+  { key: 'pacing', label: 'Pacing' },
+  { key: 'impact', label: 'Impact' },
+] as const;
+export type Category = (typeof CATEGORIES)[number]['key'];
+export type Score = 1 | 2 | 3 | 4 | 5;
+export const NOTE_MAX = 2000;
+
+/**
+ * The reader's own words and detailed ratings for one book. Kept beside the books and the log,
+ * not in the log, so editing a note never changes the ranking or what undo does.
+ * Kept in a Map keyed by book id, so an id can never collide with an object property.
+ */
+export interface Details {
+  note?: string;
+  scores?: Partial<Record<Category, Score>>;
+}
+export type DetailsMap = ReadonlyMap<string, Details>;

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { DEMO_BOOKS, DEMO_LOG } from '../core/demo/library';
 import { applyEntry, replay, undo as undoLog, type Ranking } from '../core/rank/replay';
-import type { Book, Entry } from '../core/types';
+import type { Book, Details, Entry } from '../core/types';
 import { claimWriter, type Saved, type Store } from '../store/db';
 
-export const demoState = (): Saved => ({ schema: 1, source: 'demo', books: DEMO_BOOKS, log: DEMO_LOG, coversOn: true });
+export const demoState = (): Saved => ({ schema: 2, source: 'demo', books: DEMO_BOOKS, log: DEMO_LOG, coversOn: true, details: new Map(), backup: {} });
+
+const dirty = (s: Saved): Saved['backup'] => (s.backup.dirty ? s.backup : { ...s.backup, dirty: true });
 
 export interface Library {
   ready: boolean;
@@ -21,6 +23,10 @@ export interface Library {
   undo(): void;
   replace(next: Saved): void;
   setCovers(on: boolean): void;
+  /** Change notes and ratings. Saved like everything else; never touches the ranking. */
+  setDetails(fn: (d: ReadonlyMap<string, Details>) => Map<string, Details>): void;
+  /** Record a backup (at) or a Not now on the reminder (snoozed). */
+  setBackup(patch: Partial<Saved['backup']>): void;
 }
 
 /**
@@ -103,7 +109,7 @@ export function useLibrary(store: Store): Library {
   const add = useCallback(
     (entries: Entry[]) => {
       if (!canWrite.current || !entries.length) return;
-      const s = { ...stateRef.current, log: [...stateRef.current.log, ...entries] };
+      const s = { ...stateRef.current, log: [...stateRef.current.log, ...entries], backup: dirty(stateRef.current) };
       for (const e of entries) applyEntry(rankingRef.current, knownRef.current, e);
       stateRef.current = s;
       setState(s);
@@ -116,7 +122,7 @@ export function useLibrary(store: Store): Library {
 
   const undo = useCallback(() => {
     if (!canWrite.current || !stateRef.current.log.length) return;
-    const s = { ...stateRef.current, log: undoLog(stateRef.current.log) };
+    const s = { ...stateRef.current, log: undoLog(stateRef.current.log), backup: dirty(stateRef.current) };
     reset(s);
     persist(s);
   }, [persist, readOnly, reset]);
@@ -140,6 +146,28 @@ export function useLibrary(store: Store): Library {
     [persist, readOnly],
   );
 
+  const setDetails = useCallback(
+    (fn: (d: ReadonlyMap<string, Details>) => Map<string, Details>) => {
+      if (!canWrite.current) return;
+      const s = { ...stateRef.current, details: fn(stateRef.current.details), backup: dirty(stateRef.current) };
+      stateRef.current = s;
+      setState(s);
+      setVersion((n) => n + 1);
+      persist(s);
+    },
+    [persist],
+  );
+
+  const setBackup = useCallback(
+    (patch: Partial<Saved['backup']>) => {
+      const s = { ...stateRef.current, backup: { ...stateRef.current.backup, ...patch } };
+      stateRef.current = s;
+      setState(s);
+      if (canWrite.current) persist(s);
+    },
+    [persist],
+  );
+
   const byId = useMemo(() => new Map(state.books.map((b) => [b.id, b])), [state.books]);
-  return { ready, readOnly, saveFailed, state, byId, ranking: rankingRef.current, version, orderVersion, add, undo, replace, setCovers };
+  return { ready, readOnly, saveFailed, state, byId, ranking: rankingRef.current, version, orderVersion, add, undo, replace, setCovers, setDetails, setBackup };
 }

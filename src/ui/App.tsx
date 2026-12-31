@@ -7,13 +7,17 @@ import { answer, placeAt, tie, view } from '../core/rank/session';
 import { picksLeft } from '../core/rank/search';
 import { askPersist, type Store } from '../store/db';
 import { isYearShelf, shelfTags, yearsIn } from '../core/years';
-import { makeBackup, readBackup } from '../core/backup';
-import type { Book, Entry, Filter, TopN } from '../core/types';
+import { makeBackup, readBackup, type Restored } from '../core/backup';
+import { averageScore, carryDetails, setNote, setScore } from '../core/details';
+import { backupDue } from '../core/reminder';
+import type { Book, Filter, TopN } from '../core/types';
 import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
 import { ShareDialog } from './ShareDialog';
-import { BookIcon, HiddenIcon, ImageIcon, ImportIcon, MoreIcon, RestoreIcon, SaveIcon, ShareIcon, TrashIcon, UndoIcon } from './icons';
+import { BookCard } from './BookCard';
+import { InstallDialog, isIOS, isStandalone, type InstallPrompt } from './InstallDialog';
+import { BookIcon, CloseIcon, FilterIcon, HiddenIcon, HomeIcon, ImageIcon, ImportIcon, MoreIcon, RestoreIcon, SaveIcon, ShareIcon, TrashIcon, UndoIcon } from './icons';
 import { demoState, useLibrary } from './useLibrary';
 
 const AUTHOR = 'Symon';
@@ -27,8 +31,12 @@ export function App({ store }: { store: Store }) {
   const [mode, setMode] = useState<'h2h' | 'pick'>('pick');
   const [topN, setTopN] = useState<TopN>(0);
   const [moving, setMoving] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<'' | 'import' | 'share' | 'out' | 'clear' | 'restore'>('');
-  const [restoring, setRestoring] = useState<{ books: Book[]; log: Entry[] } | null>(null);
+  const [dialog, setDialog] = useState<'' | 'import' | 'share' | 'out' | 'clear' | 'restore' | 'install'>('');
+  const [restoring, setRestoring] = useState<Restored | null>(null);
+  const [card, setCard] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
+  const [standalone, setStandalone] = useState(isStandalone);
   const [status, setStatus] = useState('');
   const restoreRef = useRef<HTMLInputElement>(null);
 
@@ -58,10 +66,25 @@ export function App({ store }: { store: Store }) {
   }, [lib.state.books]);
 
   const announce = (s: string) => setStatus(s);
+
+  // Chrome and Android offer their own install prompt; keep it for the Add to Home Screen dialog.
+  useEffect(() => {
+    const onPrompt = (e: Event) => (e.preventDefault(), setInstallPrompt(e as InstallPrompt));
+    const onInstalled = () => (setInstallPrompt(null), setStandalone(true));
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => (window.removeEventListener('beforeinstallprompt', onPrompt), window.removeEventListener('appinstalled', onInstalled));
+  }, []);
+  // An imported library, and anything on the Home Screen, asks the browser to keep its data.
+  useEffect(() => {
+    if (lib.ready && (lib.state.source === 'import' || standalone)) void askPersist();
+  }, [lib.ready, lib.state.source, standalone]);
+  const reminder = lib.ready && !lib.readOnly && backupDue(lib.state.backup, lib.state.source === 'import', Date.now());
   const years = useMemo(() => yearsIn(lib.state.books), [lib.state.books]);
   // "classics", "4-star", "2026" or a mix, for headings and progress lines.
   const what = [filter.shelf, filter.rating !== undefined ? `${filter.rating}-star` : ''].filter(Boolean).join(' ');
   const label = [what, filter.year ? String(filter.year) : ''].filter(Boolean).join(' ');
+  const activeFilter = filter.shelf ?? (filter.rating !== undefined ? `${filter.rating}★` : '');
 
   function pick(winner: 'new' | 'old') {
     lib.add(answer(r, v, topN, winner));
@@ -70,7 +93,7 @@ export function App({ store }: { store: Store }) {
   // ← and → pick, anywhere on the page, unless a dialog is open or a field has focus.
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e) => {
-    if (!turn || !opponent || placing || mode !== 'h2h' || dialog || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!turn || !opponent || placing || mode !== 'h2h' || dialog || card || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.target as HTMLElement)?.closest?.('input, select, textarea, [popover]')) return;
     if (e.key === 'ArrowLeft') pick('new');
     else if (e.key === 'ArrowRight') pick('old');
@@ -87,10 +110,11 @@ export function App({ store }: { store: Store }) {
     const books = chooseShelves(c.result.books, c.shelves);
     if (lib.state.source === 'import') {
       const m = mergeImport(lib.state.books, books, lib.state.log);
-      lib.replace({ ...lib.state, books: m.books, log: m.log, coversOn: c.coversOn });
+      const details = carryDetails(lib.state.details, m.idMap, new Set(m.books.map((b) => b.id)));
+      lib.replace({ ...lib.state, books: m.books, log: m.log, coversOn: c.coversOn, details, backup: { ...lib.state.backup, dirty: true } });
       announce(`Imported. ${m.added} new books to place${m.missing ? `, ${m.missing} not in this file` : ''}.`);
     } else {
-      lib.replace({ schema: 1, source: 'import', books, log: [], coversOn: c.coversOn });
+      lib.replace({ schema: 2, source: 'import', books, log: [], coversOn: c.coversOn, details: new Map(), backup: { since: Date.now(), dirty: true } });
       announce(`Imported ${books.length} books.`);
     }
     setFilter({});
@@ -98,13 +122,27 @@ export function App({ store }: { store: Store }) {
     void askPersist();
   }
 
-  function backup() {
-    const blob = new Blob([JSON.stringify(makeBackup(lib.state.books, lib.state.log))], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `book-ranker-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  async function backup() {
+    const name = `book-ranker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const blob = new Blob([JSON.stringify(makeBackup(lib.state.books, lib.state.log, lib.state.details))], { type: 'application/json' });
+    // On iPhone and iPad the share sheet's Save to Files is the dependable way to keep a file,
+    // including from a Home Screen app. Elsewhere it downloads.
+    const file = new File([blob], name, { type: 'application/json' });
+    if (isIOS() && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+      } catch (e) {
+        if ((e as DOMException)?.name === 'AbortError') return;
+      }
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    }
+    lib.setBackup({ last: Date.now(), dirty: false });
+    announce('Backup saved.');
   }
 
   async function restore(input: HTMLInputElement) {
@@ -113,7 +151,7 @@ export function App({ store }: { store: Store }) {
     if (!file) return;
     const res = readBackup(await file.text());
     if (!res.ok) return announce(res.message);
-    setRestoring({ books: res.value.books, log: res.value.log });
+    setRestoring(res.value);
     setDialog('restore');
   }
 
@@ -123,7 +161,7 @@ export function App({ store }: { store: Store }) {
   // with thousands of books, re-rendering every row on each tap would make picks feel slow.
   const placeRef = useRef<(k: number) => void>(() => {});
   placeRef.current = place;
-  const listLocked = locked;
+  const details = lib.state.details;
   const rankIndex = useMemo(() => new Map(r.ranked.map((id, i) => [id, i])), [lib.orderVersion]);
   const list = useMemo(
     () => (
@@ -135,10 +173,10 @@ export function App({ store }: { store: Store }) {
               <button
                 type="button"
                 class="book-btn"
-                aria-pressed={moving === b.id}
-                aria-label={`${i + 1}. ${b.title} by ${b.author}. ${moving === b.id ? 'Moving. Choose a spot, or tap again to cancel.' : 'Tap to move.'}`}
-                disabled={listLocked}
-                onClick={() => setMoving((m) => (m === b.id ? null : b.id))}
+                aria-pressed={moving === b.id ? true : undefined}
+                aria-haspopup={moving === b.id ? undefined : 'dialog'}
+                aria-label={`${i + 1}. ${b.title} by ${b.author}. ${moving === b.id ? 'Moving. Choose a spot, or tap again to cancel.' : 'Open ratings and notes.'}`}
+                onClick={() => (moving === b.id ? setMoving(null) : setCard(b.id))}
               >
                 <span class="n">
                   {i + 1}
@@ -150,18 +188,20 @@ export function App({ store }: { store: Store }) {
                   <span class="a">{b.author}</span>
                   <span class="s">
                     {stars(b.rating)}
+                    {averageScore(details.get(b.id)) !== undefined && <span class="yours"> · yours {averageScore(details.get(b.id))}</span>}
+                    {details.get(b.id)?.note && <span class="yours"> · note</span>}
                     {b.missing ? ' · not in latest import' : ''}
                   </span>
                   {shelfTags(b).length > 0 && (
                     <span class="tags">
                       {shelfTags(b)
-                        .slice(0, 4)
+                        .slice(0, 3)
                         .map((t) => (
                           <span class="tag-chip" key={t}>
                             {t}
                           </span>
                         ))}
-                      {shelfTags(b).length > 4 && <span class="tag-chip">+{shelfTags(b).length - 4}</span>}
+                      {shelfTags(b).length > 3 && <span class="tag-chip">+{shelfTags(b).length - 3}</span>}
                     </span>
                   )}
                 </span>
@@ -172,7 +212,7 @@ export function App({ store }: { store: Store }) {
         ))}
       </ol>
     ),
-    [lib.orderVersion, filter, placing, moving, listLocked, label],
+    [lib.orderVersion, filter, placing, moving, label, details],
   );
 
   const s = useMemo(() => surprises(r.ranked, byId), [r, byId, lib.version]);
@@ -213,7 +253,7 @@ export function App({ store }: { store: Store }) {
             </button>
           </div>
           <div id="menu" popover="auto" class="menu" aria-label="More options">
-            <button type="button" onClick={() => (closeMenu(), backup())}>
+            <button type="button" onClick={() => (closeMenu(), void backup())}>
               <SaveIcon /> Save a backup file
             </button>
             <button type="button" disabled={locked} onClick={() => (closeMenu(), restoreRef.current?.click())}>
@@ -225,6 +265,11 @@ export function App({ store }: { store: Store }) {
             <button type="button" disabled={locked} onClick={() => (closeMenu(), lib.setCovers(!covers.on))}>
               <ImageIcon /> {covers.on ? 'Turn covers off' : 'Turn covers on'}
             </button>
+            {!standalone && (
+              <button type="button" onClick={() => (closeMenu(), setDialog('install'))}>
+                <HomeIcon /> Add to Home Screen
+              </button>
+            )}
             <button type="button" class="danger" disabled={locked} onClick={() => (closeMenu(), setDialog('clear'))}>
               <TrashIcon /> Clear everything
             </button>
@@ -232,6 +277,19 @@ export function App({ store }: { store: Store }) {
           <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
         </header>
 
+        {reminder && (
+          <div class="banner remind" role="status">
+            <p>It's been a week since your last backup. Save one to Files so you can restore if this browser clears its data.</p>
+            <div class="row">
+              <button type="button" class="primary" onClick={() => void backup()}>
+                Save backup
+              </button>
+              <button type="button" onClick={() => lib.setBackup({ snoozed: Date.now() })}>
+                Not now
+              </button>
+            </div>
+          </div>
+        )}
         {demo && (
           <p class="demo-note">
             <span>Demo library of classics with sample ratings.</span>
@@ -267,19 +325,37 @@ export function App({ store }: { store: Store }) {
           </select>
         </div>
 
-        {years.length > 0 && (
-          <div class="chips years" role="group" aria-label="Which ranking">
-            <button type="button" aria-pressed={filter.year === undefined} onClick={() => setFilter((f) => ({ ...f, year: undefined }))}>
-              All time
+        <div class="chips years" role="group" aria-label="Which ranking">
+          <button
+            type="button"
+            class={`icon-chip${activeFilter ? ' has-filter' : ''}`}
+            aria-expanded={showFilters}
+            aria-controls="filters"
+            aria-label={activeFilter ? `Shelf and star filters, showing ${activeFilter}` : 'Shelf and star filters'}
+            title="Filters"
+            onClick={() => setShowFilters((x) => !x)}
+          >
+            <FilterIcon />
+          </button>
+          {activeFilter && !showFilters && (
+            <button type="button" class="active-filter" aria-label={`Clear filter ${activeFilter}`} onClick={() => setFilter((f) => ({ year: f.year }))}>
+              {activeFilter} <CloseIcon />
             </button>
-            {years.map(([y, n]) => (
-              <button type="button" key={y} aria-pressed={filter.year === y} onClick={() => setFilter((f) => ({ ...f, year: y }))}>
-                {y} · {n}
+          )}
+          {years.length > 0 && (
+            <>
+              <button type="button" aria-pressed={filter.year === undefined} onClick={() => setFilter((f) => ({ ...f, year: undefined }))}>
+                All time
               </button>
-            ))}
-          </div>
-        )}
-        <div class="chips" role="group" aria-label="Filter">
+              {years.map(([y, n]) => (
+                <button type="button" key={y} aria-pressed={filter.year === y} onClick={() => setFilter((f) => ({ ...f, year: y }))}>
+                  {y} · {n}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
+        <div class="chips filters" id="filters" role="group" aria-label="Filter" hidden={!showFilters}>
           <button
             type="button"
             aria-pressed={!filter.shelf && filter.rating === undefined}
@@ -302,7 +378,7 @@ export function App({ store }: { store: Store }) {
         {!turn && !moving && (
           <p class="done">
             {v.visible.length
-              ? `All ${v.visible.length}${label ? ` ${label}` : ''} books placed${topN && v.below.length ? `, with your top ${topN} found` : ''}. Tap a book to move it.`
+              ? `All ${v.visible.length}${label ? ` ${label}` : ''} books placed${topN && v.below.length ? `, with your top ${topN} found` : ''}. Tap a book to rate it or move it.`
               : 'No books here yet.'}
           </p>
         )}
@@ -416,6 +492,26 @@ export function App({ store }: { store: Store }) {
         </section>
       )}
 
+      {card && byId.get(card) && (
+        <BookCard
+          key={card}
+          book={byId.get(card)!}
+          rank={rankIndex.get(card)}
+          details={lib.state.details.get(card)}
+          readOnly={locked}
+          onScore={(cat, n) => lib.setDetails((d) => setScore(d, card, cat, n))}
+          onNote={(t) => lib.setDetails((d) => setNote(d, card, t))}
+          onMove={rankIndex.has(card) ? () => (setCard(null), setMoving(card)) : undefined}
+          onClose={() => setCard(null)}
+        />
+      )}
+      <InstallDialog
+        open={dialog === 'install'}
+        onClose={() => setDialog('')}
+        onBackup={() => void backup()}
+        prompt={installPrompt}
+        onInstalled={() => (setInstallPrompt(null), setDialog(''))}
+      />
       <ImportDialog open={dialog === 'import'} onClose={() => setDialog('')} onImport={onImport} replacing={!demo} />
       <ShareDialog open={dialog === 'share'} onClose={() => setDialog('')} books={visibleBooks} what={what} year={filter.year} totalRanked={rankedCount} />
       <Dialog open={dialog === 'out'} title="Left out" onClose={() => setDialog('')}>
@@ -455,7 +551,15 @@ export function App({ store }: { store: Store }) {
             class="primary"
             onClick={() => {
               if (!restoring || locked) return;
-              lib.replace({ schema: 1, source: 'import', books: restoring.books, log: restoring.log, coversOn: lib.state.coversOn });
+              lib.replace({
+                schema: 2,
+                source: 'import',
+                books: restoring.books,
+                log: restoring.log,
+                coversOn: lib.state.coversOn,
+                details: restoring.details,
+                backup: { since: Date.now(), last: Date.now(), dirty: false },
+              });
               announce(`Restored ${restoring.books.length} books.`);
             }}
           >
