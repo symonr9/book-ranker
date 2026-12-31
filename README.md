@@ -3,7 +3,7 @@
 Rank every book you've read, two at a time, from your Goodreads export. It runs entirely in your browser:
 no account, no server, no tracking.
 
-**[Try it with the demo library →](#)** <!-- Netlify URL goes here at release -->
+**[Try it with the demo library →](https://symonr.com/book-ranker/)**
 
 <!-- A short GIF of head to head and the share picture goes here at release. -->
 
