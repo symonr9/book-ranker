@@ -2,12 +2,12 @@ import { useState } from 'preact/hooks';
 
 /** The candidate designs. Once one is chosen, DEFAULT_LOOK is set to it and the picker is turned off. */
 export const LOOKS = [
-  { id: 'timetable', name: 'Timetable' },
-  { id: 'atlas', name: 'Night atlas' },
-  { id: 'bookplate', name: 'Bookplate' },
+  { id: 'sage', name: 'Sage' },
+  { id: 'lavender', name: 'Lavender' },
+  { id: 'rose', name: 'Rose' },
 ] as const;
 export type Look = (typeof LOOKS)[number]['id'];
-export const DEFAULT_LOOK: Look = 'timetable';
+export const DEFAULT_LOOK: Look = 'sage';
 /** Shown only in preview builds (VITE_DESIGN_PICKER=1). */
 export const PICKER = import.meta.env.VITE_DESIGN_PICKER === '1';
 

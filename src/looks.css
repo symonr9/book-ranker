@@ -1,141 +1,164 @@
 /*
- * Three candidate looks. Only the latin files of each font ship; other scripts fall back to system fonts.
- * Fonts are bundled with the app (SIL Open Font License), so no request goes to a font service.
+ * Three soft candidate looks. Fonts are bundled (SIL Open Font License, latin only; other scripts fall
+ * back to system fonts), so nothing is requested from a font service.
  */
 @font-face {
-  font-family: 'BR Archivo';
-  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: 'BR Figtree';
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
   font-display: swap;
 }
 @font-face {
-  font-family: 'BR Hanken';
-  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 100 900;
+  font-family: 'BR Nunito';
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 1000;
   font-display: swap;
 }
 @font-face {
-  font-family: 'BR DM Serif';
-  src: url('@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'BR DM Sans';
-  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 100 1000;
+  font-family: 'BR Literata';
+  src: url('@fontsource-variable/literata/files/literata-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
   font-display: swap;
 }
 
-/* A. Timetable: white, black and signal red; wide heavy type; big hanging rank numbers. */
-:root[data-look='timetable'] {
-  --bg: light-dark(#ffffff, #0e0e0e);
-  --ink: light-dark(#111111, #f2f2f2);
-  --mute: light-dark(#5a5a5a, #a0a0a0);
-  --card: light-dark(#f3f3f3, #1a1a1a);
-  --line: light-dark(#d0d0d0, #333333);
-  --chip: light-dark(#e6e6e6, #262626);
-  --acc: #e4002b;
-  --acc-ink: #ffffff;
-  --panel: light-dark(#111111, #f2f2f2);
-  --panel-ink: light-dark(#ffffff, #111111);
-  --serif: 'BR Archivo', system-ui, sans-serif;
-  --sans: 'BR Archivo', system-ui, sans-serif;
-  --display-stretch: 112%;
-  --display-weight: 800;
-}
-:root[data-look='timetable'] header {
-  border-top: 10px solid var(--ink);
-  padding-top: 14px;
-}
-:root[data-look='timetable'] h1 {
-  font-stretch: 112%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-:root[data-look='timetable'] .n {
-  font: 800 30px/1 var(--sans);
-  font-stretch: 112%;
-  color: var(--ink);
-}
-:root[data-look='timetable'] :is(button, .button, select, .book-btn, details, .banner, .done, dialog, .cover) {
-  border-radius: 0;
-}
-:root[data-look='timetable'] .chips button {
-  border-radius: 0;
-}
-:root[data-look='timetable'] .book {
-  border-top: 2px solid var(--ink);
-  margin: 0;
-}
-:root[data-look='timetable'] .book-btn {
-  background: transparent;
+/* A. Sage: soft white and sage green, Figtree throughout. */
+:root[data-look='sage'] {
+  --bg: light-dark(#f5f7f2, #171b18);
+  --card: light-dark(#ffffff, #212722);
+  --ink: light-dark(#243028, #e8eee9);
+  --mute: light-dark(#627067, #a3b4a8);
+  --line: light-dark(#e0e6de, #303a32);
+  --chip: light-dark(#e8efe6, #29332b);
+  --acc: light-dark(#3f7d56, #8cc9a1);
+  --acc-ink: light-dark(#ffffff, #12201a);
+  --tile-l: light-dark(86%, 28%);
+  --serif: 'BR Figtree', system-ui, sans-serif;
+  --sans: 'BR Figtree', system-ui, sans-serif;
 }
 
-/* B. Night atlas: deep sea blue in both themes, light grotesque type, sky and pink. */
-:root[data-look='atlas'] {
-  color-scheme: dark;
-  --bg: #0a2540;
-  --ink: #ffffff;
-  --mute: #a9bdd6;
-  --card: #10304f;
-  --line: #24496f;
-  --chip: #173b60;
-  --acc: #ff5c8a;
-  --acc-ink: #0a2540;
-  --panel: #8fd3ff;
-  --panel-ink: #0a2540;
-  --serif: 'BR Hanken', system-ui, sans-serif;
-  --sans: 'BR Hanken', system-ui, sans-serif;
-}
-:root[data-look='atlas'] h1 {
-  font-weight: 300;
-  font-size: clamp(40px, 8vw, 64px);
-  letter-spacing: -0.03em;
-}
-:root[data-look='atlas'] .n {
-  font: 300 28px/1 var(--sans);
-  color: #8fd3ff;
-}
-:root[data-look='atlas'] .s {
-  color: #ffd27a;
-}
-:root[data-look='atlas'] .chips button[aria-pressed='true'] {
-  background: #8fd3ff;
-  color: #0a2540;
-  border-color: #8fd3ff;
+/* B. Lavender: pale lavender and periwinkle, rounded Nunito. */
+:root[data-look='lavender'] {
+  --bg: light-dark(#f6f4fc, #1a1823);
+  --card: light-dark(#ffffff, #24212f);
+  --ink: light-dark(#2a2540, #ece9f7);
+  --mute: light-dark(#666085, #aba5c6);
+  --line: light-dark(#e4dff3, #363047);
+  --chip: light-dark(#ece8fa, #2e2a3d);
+  --acc: light-dark(#5b4fc9, #aba1f2);
+  --acc-ink: light-dark(#ffffff, #1a1823);
+  --tile-l: light-dark(87%, 28%);
+  --serif: 'BR Nunito', system-ui, sans-serif;
+  --sans: 'BR Nunito', system-ui, sans-serif;
 }
 
-/* C. Bookplate: library green in both themes, cream ink, a display serif and coral numbers. */
-:root[data-look='bookplate'] {
-  color-scheme: dark;
-  --bg: #123d2f;
-  --ink: #f4ecd8;
-  --mute: #bccbb9;
-  --card: #194a3a;
-  --line: #2f6450;
-  --chip: #215843;
-  --acc: #ff7a59;
-  --acc-ink: #123d2f;
-  --panel: #f4ecd8;
-  --panel-ink: #123d2f;
-  --serif: 'BR DM Serif', Georgia, serif;
-  --sans: 'BR DM Sans', system-ui, sans-serif;
+/* C. Rose: warm blush and dusty rose, Literata (a serif made for reading) with Figtree. */
+:root[data-look='rose'] {
+  --bg: light-dark(#fbf5f3, #1e1919);
+  --card: light-dark(#ffffff, #2a2323);
+  --ink: light-dark(#3a2a2b, #f2e8e6);
+  --mute: light-dark(#7a6463, #bba7a4);
+  --line: light-dark(#eee1dd, #3a3030);
+  --chip: light-dark(#f5e8e4, #332a2a);
+  --acc: light-dark(#b24a63, #eb93a7);
+  --acc-ink: light-dark(#ffffff, #1e1919);
+  --tile-l: light-dark(87%, 28%);
+  --serif: 'BR Literata', Georgia, serif;
+  --sans: 'BR Figtree', system-ui, sans-serif;
 }
-:root[data-look='bookplate'] h1 {
-  font-weight: 400;
-  font-size: clamp(38px, 7vw, 58px);
+
+/* Shared soft treatment: rounded corners, gentle shadows, light panels, quiet borders. */
+:root[data-look] {
+  --panel: var(--card);
+  --panel-ink: var(--ink);
+  --shadow: light-dark(0 1px 2px rgb(30 30 40 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4));
 }
-:root[data-look='bookplate'] .n {
-  font: 400 26px/1 var(--serif);
-  color: #ff7a59;
+:root[data-look] body {
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
-:root[data-look='bookplate'] .s {
-  color: #f2c879;
+:root[data-look] h1 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
-:root[data-look='bookplate'] .book-btn {
+:root[data-look] :is(button, .button, select) {
+  border-radius: 12px;
+  font-family: var(--sans);
+  box-shadow: var(--shadow);
+}
+:root[data-look] .seg {
+  border-radius: 12px;
+  background: var(--card);
+  padding: 3px;
+  gap: 2px;
+  box-shadow: var(--shadow);
+}
+:root[data-look] .seg button {
+  border-radius: 9px;
+  box-shadow: none;
+}
+:root[data-look] .chips button {
+  border: 0;
+  background: var(--chip);
+  box-shadow: none;
+  font-weight: 600;
+}
+:root[data-look] .chips button[aria-pressed='true'],
+:root[data-look] .years button[aria-pressed='true'] {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+:root[data-look] .book {
+  margin-bottom: 8px;
+}
+:root[data-look] .book-btn {
   border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+:root[data-look] .n {
+  font: 700 20px/1 var(--sans);
+  color: var(--acc);
+}
+:root[data-look] .s {
+  color: light-dark(#b07d1a, #e8c06a);
+}
+:root[data-look] .cover {
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+:root[data-look] .tile {
+  background: hsl(var(--h, 30) 35% var(--tile-l, 86%));
+  color: var(--ink);
+  font-family: var(--serif);
+}
+:root[data-look] .tag-chip {
+  background: var(--chip);
+}
+:root[data-look] :is(.banner, .done, details, dialog) {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+:root[data-look] .panel {
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.08);
+}
+:root[data-look] .panel button {
+  border-color: var(--line);
+}
+:root[data-look] .pair .card {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: none;
+}
+:root[data-look] .pair .card:active {
+  background: var(--chip);
+  border-color: var(--acc);
+}
+:root[data-look] .gap button {
+  border: 1.5px dashed var(--acc);
+  box-shadow: none;
 }
 
 .look-picker {
