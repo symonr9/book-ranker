@@ -49,24 +49,31 @@ export function useLibrary(store: Store): Library {
   // saved over a returning reader's ranking.
   const canWrite = useRef(false);
 
-  // Saves are coalesced: a burst of quick picks writes once. Leaving the page writes at once.
+  // Each change starts a save at once, so a reload or a closed tab right after a pick keeps it.
+  // While one save is running, later changes wait and are written together when it ends.
   const pending = useRef<Saved | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const saving = useRef(false);
   const flush = useCallback(() => {
-    clearTimeout(timer.current);
-    const s = pending.current;
-    pending.current = null;
-    if (!s) return;
-    store.save(s).then(
-      () => setSaveFailed(false),
-      () => setSaveFailed(true),
-    );
+    if (saving.current) return;
+    saving.current = true;
+    void (async () => {
+      while (pending.current) {
+        const s = pending.current;
+        pending.current = null;
+        try {
+          await store.save(s);
+          setSaveFailed(false);
+        } catch {
+          setSaveFailed(true);
+        }
+      }
+      saving.current = false;
+    })();
   }, [store]);
   const persist = useCallback(
     (s: Saved) => {
       pending.current = s;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(flush, 400);
+      flush();
     },
     [flush],
   );
@@ -97,7 +104,6 @@ export function useLibrary(store: Store): Library {
       const [writer, saved] = await Promise.all([claimWriter(), store.load().catch(() => null)]);
       if (!alive) return;
       setReadOnly(!writer);
-      clearTimeout(timer.current);
       pending.current = null;
       if (saved) reset(saved);
       canWrite.current = writer;
