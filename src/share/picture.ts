@@ -57,10 +57,33 @@ export function wrapText(measure: (s: string) => number, text: string, maxWidth:
 
 const isRtl = (s: string) => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(s);
 
+export interface Palette {
+  bg: string;
+  ink: string;
+  mute: string;
+  acc: string;
+  accInk: string;
+  tile: string;
+  display: string;
+  sans: string;
+}
+
+export const DEFAULT_PALETTE: Palette = {
+  bg: '#15130f',
+  ink: '#f3eee6',
+  mute: '#a8a093',
+  acc: '#c2410c',
+  accInk: '#ffffff',
+  tile: '#2a2620',
+  display: SERIF,
+  sans: SANS,
+};
+
 export interface PictureOptions {
   heading: string;
   subheading: string;
   footer: string;
+  palette?: Palette;
 }
 
 /** Draw the top-N picture. Returns the canvas; the caller turns it into a PNG. */
@@ -75,15 +98,16 @@ export function drawPicture(canvas: HTMLCanvasElement, items: PictureItem[], o: 
   canvas.height = H;
   const x = canvas.getContext('2d');
   if (!x) return canvas;
+  const p = o.palette ?? DEFAULT_PALETTE;
 
-  x.fillStyle = '#15130f';
+  x.fillStyle = p.bg;
   x.fillRect(0, 0, W, H);
   x.textBaseline = 'top';
-  x.fillStyle = '#f3eee6';
-  x.font = `700 60px ${SERIF}`;
+  x.fillStyle = p.ink;
+  x.font = `700 60px ${p.display}`;
   x.fillText(o.heading, PAD, 64, W - PAD * 2);
-  x.fillStyle = '#a8a093';
-  x.font = `400 26px ${SANS}`;
+  x.fillStyle = p.mute;
+  x.font = `400 26px ${p.sans}`;
   x.fillText(o.subheading, PAD, 140, W - PAD * 2);
 
   items.forEach((it, i) => {
@@ -93,7 +117,7 @@ export function drawPicture(canvas: HTMLCanvasElement, items: PictureItem[], o: 
     const py = top + r * rowH;
     const title = shortTitle(it.book.title);
     if (it.image && it.image.width > 0) {
-      x.fillStyle = '#2a2620';
+      x.fillStyle = p.tile;
       x.fillRect(px, py, cw, ch);
       const s = Math.max(cw / it.image.width, ch / it.image.height);
       const dw = it.image.width * s;
@@ -109,7 +133,7 @@ export function drawPicture(canvas: HTMLCanvasElement, items: PictureItem[], o: 
       x.fillStyle = `hsl(${tileHue(it.book.id)} 35% 30%)`;
       x.fillRect(px, py, cw, ch);
       x.fillStyle = '#f3eee6';
-      x.font = `700 22px ${SERIF}`;
+      x.font = `700 22px ${p.display}`;
       x.direction = isRtl(title) ? 'rtl' : 'ltr';
       x.textAlign = 'center';
       const lines = wrapText((s) => x.measureText(s).width, title, cw - 24, 6);
@@ -118,28 +142,28 @@ export function drawPicture(canvas: HTMLCanvasElement, items: PictureItem[], o: 
       x.direction = 'ltr';
     }
     // Rank badge
-    x.fillStyle = '#c2410c';
+    x.fillStyle = p.acc;
     x.beginPath();
     x.arc(px + 24, py + 24, 24, 0, Math.PI * 2);
     x.fill();
-    x.fillStyle = '#fff';
-    x.font = `700 24px ${SERIF}`;
+    x.fillStyle = p.accInk;
+    x.font = `700 24px ${p.display}`;
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.fillText(String(i + 1), px + 24, py + 25);
     x.textAlign = 'left';
     x.textBaseline = 'top';
     // Caption
-    x.fillStyle = '#f3eee6';
-    x.font = `600 20px ${SANS}`;
+    x.fillStyle = p.ink;
+    x.font = `600 20px ${p.sans}`;
     x.direction = isRtl(title) ? 'rtl' : 'ltr';
     const lx = x.direction === 'rtl' ? px + cw : px;
     wrapText((s) => x.measureText(s).width, title, cw, 2).forEach((l, k) => x.fillText(l, lx, py + ch + 10 + k * 25));
     x.direction = 'ltr';
   });
 
-  x.fillStyle = '#6b645a';
-  x.font = `400 20px ${SANS}`;
+  x.fillStyle = p.mute;
+  x.font = `400 20px ${p.sans}`;
   x.fillText(o.footer, PAD, H - 46, W - PAD * 2);
   return canvas;
 }

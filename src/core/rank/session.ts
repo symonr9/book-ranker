@@ -1,11 +1,13 @@
 import type { Book, Entry, Filter, TopN } from '../types';
 import type { Ranking } from './replay';
+import { bookYear } from '../years';
 import { boundsFrom, globalIndex, pivot, type Bounds } from './search';
 
 export function matches(book: Book | undefined, f: Filter): boolean {
   if (!book) return false;
   if (f.shelf && !book.shelves.includes(f.shelf)) return false;
   if (f.rating !== undefined && book.rating !== f.rating) return false;
+  if (f.year !== undefined && bookYear(book) !== f.year) return false;
   return true;
 }
 

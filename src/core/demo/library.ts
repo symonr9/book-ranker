@@ -2,7 +2,8 @@ import type { Book, Entry } from '../types';
 
 /**
  * Demo library: public-domain classics with made-up sample ratings, so anyone can try Book Ranker
- * without a Goodreads file. The first 12 are already ranked to show the list in use.
+ * without a Goodreads file. Read dates spread over 2024 to 2026 show the year rankings. The first 12 are
+ * already ranked to show the list in use.
  */
 export const DEMO_BOOKS: Book[] = [
  {
@@ -15,7 +16,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2024-01-01"
  },
  {
   "id": "demo-2",
@@ -27,7 +29,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2025-06-08"
  },
  {
   "id": "demo-3",
@@ -39,7 +42,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2026-11-15"
  },
  {
   "id": "demo-4",
@@ -51,7 +55,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2024-04-22"
  },
  {
   "id": "demo-5",
@@ -63,7 +68,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2025-09-02"
  },
  {
   "id": "demo-6",
@@ -76,7 +82,8 @@ export const DEMO_BOOKS: Book[] = [
    "classics",
    "horror",
    "sci-fi"
-  ]
+  ],
+  "dateRead": "2026-02-09"
  },
  {
   "id": "demo-7",
@@ -88,7 +95,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "horror"
-  ]
+  ],
+  "dateRead": "2024-07-16"
  },
  {
   "id": "demo-8",
@@ -100,7 +108,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "horror"
-  ]
+  ],
+  "dateRead": "2025-12-23"
  },
  {
   "id": "demo-9",
@@ -112,7 +121,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2026-05-03"
  },
  {
   "id": "demo-10",
@@ -124,7 +134,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2024-10-10"
  },
  {
   "id": "demo-11",
@@ -136,7 +147,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2025-03-17"
  },
  {
   "id": "demo-12",
@@ -148,7 +160,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2026-08-24"
  },
  {
   "id": "demo-13",
@@ -160,7 +173,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2024-01-04"
  },
  {
   "id": "demo-14",
@@ -172,7 +186,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "mystery"
-  ]
+  ],
+  "dateRead": "2025-06-11"
  },
  {
   "id": "demo-15",
@@ -184,7 +199,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "mystery"
-  ]
+  ],
+  "dateRead": "2026-11-18"
  },
  {
   "id": "demo-16",
@@ -196,7 +212,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2024-04-25"
  },
  {
   "id": "demo-17",
@@ -209,7 +226,8 @@ export const DEMO_BOOKS: Book[] = [
    "classics",
    "sci-fi",
    "adventure"
-  ]
+  ],
+  "dateRead": "2025-09-05"
  },
  {
   "id": "demo-18",
@@ -221,7 +239,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2026-02-12"
  },
  {
   "id": "demo-19",
@@ -233,7 +252,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "sci-fi"
-  ]
+  ],
+  "dateRead": "2024-07-19"
  },
  {
   "id": "demo-20",
@@ -245,7 +265,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "sci-fi"
-  ]
+  ],
+  "dateRead": "2025-12-26"
  },
  {
   "id": "demo-21",
@@ -257,7 +278,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "sci-fi"
-  ]
+  ],
+  "dateRead": "2026-05-06"
  },
  {
   "id": "demo-22",
@@ -268,7 +290,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-10-13"
  },
  {
   "id": "demo-23",
@@ -279,7 +302,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2025-03-20"
  },
  {
   "id": "demo-24",
@@ -290,7 +314,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2026-08-27"
  },
  {
   "id": "demo-25",
@@ -301,7 +326,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-01-07"
  },
  {
   "id": "demo-26",
@@ -312,7 +338,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2025-06-14"
  },
  {
   "id": "demo-27",
@@ -324,7 +351,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "horror"
-  ]
+  ],
+  "dateRead": "2026-11-21"
  },
  {
   "id": "demo-28",
@@ -336,7 +364,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "plays"
-  ]
+  ],
+  "dateRead": "2024-04-01"
  },
  {
   "id": "demo-29",
@@ -348,7 +377,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "fantasy"
-  ]
+  ],
+  "dateRead": "2025-09-08"
  },
  {
   "id": "demo-30",
@@ -360,7 +390,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "fantasy"
-  ]
+  ],
+  "dateRead": "2026-02-15"
  },
  {
   "id": "demo-31",
@@ -372,7 +403,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "fantasy"
-  ]
+  ],
+  "dateRead": "2024-07-22"
  },
  {
   "id": "demo-32",
@@ -384,7 +416,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "fantasy"
-  ]
+  ],
+  "dateRead": "2025-12-02"
  },
  {
   "id": "demo-33",
@@ -395,7 +428,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2026-05-09"
  },
  {
   "id": "demo-34",
@@ -406,7 +440,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-10-16"
  },
  {
   "id": "demo-35",
@@ -417,7 +452,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2025-03-23"
  },
  {
   "id": "demo-36",
@@ -429,7 +465,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2026-08-03"
  },
  {
   "id": "demo-37",
@@ -440,7 +477,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-01-10"
  },
  {
   "id": "demo-38",
@@ -451,7 +489,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2025-06-17"
  },
  {
   "id": "demo-39",
@@ -463,7 +502,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2026-11-24"
  },
  {
   "id": "demo-40",
@@ -474,7 +514,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-04-04"
  },
  {
   "id": "demo-41",
@@ -486,7 +527,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2025-09-11"
  },
  {
   "id": "demo-42",
@@ -498,7 +540,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "adventure"
-  ]
+  ],
+  "dateRead": "2026-02-18"
  },
  {
   "id": "demo-43",
@@ -510,7 +553,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "philosophy"
-  ]
+  ],
+  "dateRead": "2024-07-25"
  },
  {
   "id": "demo-44",
@@ -522,7 +566,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "romance"
-  ]
+  ],
+  "dateRead": "2025-12-05"
  },
  {
   "id": "demo-45",
@@ -533,7 +578,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2026-05-12"
  },
  {
   "id": "demo-46",
@@ -544,7 +590,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "classics"
-  ]
+  ],
+  "dateRead": "2024-10-19"
  },
  {
   "id": "demo-47",
@@ -555,7 +602,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "philosophy"
-  ]
+  ],
+  "dateRead": "2025-03-26"
  },
  {
   "id": "demo-48",
@@ -566,7 +614,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "philosophy"
-  ]
+  ],
+  "dateRead": "2026-08-06"
  },
  {
   "id": "demo-49",
@@ -578,7 +627,8 @@ export const DEMO_BOOKS: Book[] = [
    "read",
    "classics",
    "poetry"
-  ]
+  ],
+  "dateRead": "2024-01-13"
  },
  {
   "id": "demo-50",
@@ -589,7 +639,8 @@ export const DEMO_BOOKS: Book[] = [
   "shelves": [
    "read",
    "poetry"
-  ]
+  ],
+  "dateRead": "2025-06-20"
  },
  {
   "id": "demo-51",
@@ -602,7 +653,8 @@ export const DEMO_BOOKS: Book[] = [
    "classics",
    "adventure",
    "fantasy"
-  ]
+  ],
+  "dateRead": "2026-11-27"
  }
 ];
 

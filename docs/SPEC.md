@@ -10,7 +10,7 @@ Status: **v1**.
 - **P4** Ranks by picking a spot (the default) or head to head (binary insertion), with a compact sticky panel; Undo, Later, Can't decide (next to the book it was compared with), Leave out, Put back, Move; Restore asks first. (property/rank, unit/session, ui/app.test)
 - **P5** Star ratings narrow the head-to-head search; answers always decide the final position. (property/rank)
 - **P6** "My top 10/25" goal: a book first meets the book at #N; losing skips it until the goal is off. (property/rank)
-- **P7** Filters by the reader's own shelves and by star rating. One global ranking; inside a filter a book is compared only with books in the filter. (property/rank)
+- **P7** Year rankings (All time, 2026, 2025…) from Date Read or a year-named shelf, combined with filters by the reader's own shelves and by star rating; each book shows its shelves as tags. One global ranking; inside a filter a book is compared only with books in the filter. (property/rank)
 - **P8** Shares top 10 or 25 as a PNG: preview first, then the share sheet on a fresh tap, or a download. (e2e)
 - **P9** Re-import keeps the ranking, adds new books to the queue, matches edition switches by ISBN or title and author, marks vanished ranked books and drops vanished unranked ones. (unit/merge-backup, unit/session)
 - **P10** Backup and restore as a JSON file; Clear everything. (unit/merge-backup)

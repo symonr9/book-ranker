@@ -38,6 +38,8 @@ export type Entry =
 export interface Filter {
   shelf?: string;
   rating?: number;
+  /** A reading year, e.g. 2026: the year's ranking is the all-time ranking cut to that year's books. */
+  year?: number;
 }
 
 export type TopN = 0 | 10 | 25;

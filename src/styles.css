@@ -204,6 +204,26 @@ select {
   border-color: var(--ink);
 }
 
+.years button[aria-pressed='true'] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--acc-ink);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.tag-chip {
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--chip, light-dark(#efe8dc, #2e2922));
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
 .done {
   background: var(--card);
   border-radius: 12px;

@@ -6,12 +6,14 @@ import { mergeImport } from '../core/rank/merge';
 import { answer, placeAt, tie, view } from '../core/rank/session';
 import { picksLeft } from '../core/rank/search';
 import { askPersist, type Store } from '../store/db';
+import { isYearShelf, shelfTags, yearsIn } from '../core/years';
 import { makeBackup, readBackup } from '../core/backup';
 import type { Book, Entry, Filter, TopN } from '../core/types';
 import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
 import { ShareDialog } from './ShareDialog';
+import { LookPicker } from './look';
 import { demoState, useLibrary } from './useLibrary';
 
 const AUTHOR = 'Symon';
@@ -51,12 +53,15 @@ export function App({ store }: { store: Store }) {
   const shelfChips = useMemo(() => {
     const counts = new Map<string, number>();
     const exclusive = new Set(lib.state.books.map((b) => b.exclusiveShelf));
-    for (const b of lib.state.books) for (const s of b.shelves) if (!exclusive.has(s)) counts.set(s, (counts.get(s) ?? 0) + 1);
+    for (const b of lib.state.books) for (const s of b.shelves) if (!exclusive.has(s) && !isYearShelf(s)) counts.set(s, (counts.get(s) ?? 0) + 1);
     return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 30);
   }, [lib.state.books]);
 
   const announce = (s: string) => setStatus(s);
-  const label = filter.shelf ?? (filter.rating !== undefined ? `${filter.rating}-star` : '');
+  const years = useMemo(() => yearsIn(lib.state.books), [lib.state.books]);
+  // "classics", "4-star", "2026" or a mix, for headings and progress lines.
+  const what = [filter.shelf, filter.rating !== undefined ? `${filter.rating}-star` : ''].filter(Boolean).join(' ');
+  const label = [what, filter.year ? String(filter.year) : ''].filter(Boolean).join(' ');
 
   function pick(winner: 'new' | 'old') {
     lib.add(answer(r, v, topN, winner));
@@ -147,6 +152,18 @@ export function App({ store }: { store: Store }) {
                     {stars(b.rating)}
                     {b.missing ? ' · not in latest import' : ''}
                   </span>
+                  {shelfTags(b).length > 0 && (
+                    <span class="tags">
+                      {shelfTags(b)
+                        .slice(0, 4)
+                        .map((t) => (
+                          <span class="tag-chip" key={t}>
+                            {t}
+                          </span>
+                        ))}
+                      {shelfTags(b).length > 4 && <span class="tag-chip">+{shelfTags(b).length - 4}</span>}
+                    </span>
+                  )}
                 </span>
               </button>
             </li>
@@ -176,6 +193,7 @@ export function App({ store }: { store: Store }) {
   return (
     <CoversProvider value={covers}>
       <main class={placing ? 'placing' : ''}>
+        <LookPicker />
         <header>
           <h1>Book Ranker</h1>
           <p class="sub">Rank every book you've read, two at a time. Everything stays in this browser.</p>
@@ -251,17 +269,33 @@ export function App({ store }: { store: Store }) {
           <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
         </div>
 
+        {years.length > 0 && (
+          <div class="chips years" role="group" aria-label="Which ranking">
+            <button type="button" aria-pressed={filter.year === undefined} onClick={() => setFilter((f) => ({ ...f, year: undefined }))}>
+              All time
+            </button>
+            {years.map(([y, n]) => (
+              <button type="button" key={y} aria-pressed={filter.year === y} onClick={() => setFilter((f) => ({ ...f, year: y }))}>
+                {y} · {n}
+              </button>
+            ))}
+          </div>
+        )}
         <div class="chips" role="group" aria-label="Filter">
-          <button type="button" aria-pressed={!filter.shelf && filter.rating === undefined} onClick={() => setFilter({})}>
-            All · {lib.state.books.length - r.out.length}
+          <button
+            type="button"
+            aria-pressed={!filter.shelf && filter.rating === undefined}
+            onClick={() => setFilter((f) => ({ year: f.year }))}
+          >
+            All shelves
           </button>
           {shelfChips.map(([name, n]) => (
-            <button type="button" key={name} aria-pressed={filter.shelf === name} onClick={() => setFilter({ shelf: name })}>
+            <button type="button" key={name} aria-pressed={filter.shelf === name} onClick={() => setFilter((f) => ({ year: f.year, shelf: name }))}>
               {name} · {n}
             </button>
           ))}
           {[5, 4, 3, 2, 1].map((k) => (
-            <button type="button" key={k} aria-pressed={filter.rating === k} onClick={() => setFilter({ rating: k })}>
+            <button type="button" key={k} aria-pressed={filter.rating === k} onClick={() => setFilter((f) => ({ year: f.year, rating: k }))}>
               {k}★
             </button>
           ))}
@@ -385,7 +419,7 @@ export function App({ store }: { store: Store }) {
       )}
 
       <ImportDialog open={dialog === 'import'} onClose={() => setDialog('')} onImport={onImport} replacing={!demo} />
-      <ShareDialog open={dialog === 'share'} onClose={() => setDialog('')} books={visibleBooks} label={label} totalRanked={rankedCount} />
+      <ShareDialog open={dialog === 'share'} onClose={() => setDialog('')} books={visibleBooks} what={what} year={filter.year} totalRanked={rankedCount} />
       <Dialog open={dialog === 'out'} title="Left out" onClose={() => setDialog('')}>
         {r.out.length ? (
           <ul class="out-list">
