@@ -1,0 +1,9 @@
+﻿Book Id,Title,Author,Author l-f,Additional Authors,ISBN,ISBN13,My Rating,Average Rating,Publisher,Binding,Number of Pages,Year Published,Original Publication Year,Date Read,Date Added,Bookshelves,Bookshelves with positions,Exclusive Shelf,My Review,Spoiler,Private Notes,Read Count,Owned Copies
+1001,Pride and Prejudice,Jane Austen,"Austen, Jane",,"=""0141439513""","=""9780141439518""",5,4.29,Penguin,Paperback,480,2002,1813,2024/03/05,2024/01/02,"classics, romance","classics (#3), romance (#1)",read,"Loved it, ""truly"".
+Second line of review.",,SECRET PRIVATE NOTE,1,0
+1002,Frankenstein,Mary Shelley,"Shelley, Mary",,"=""""","=""""",4,3.89,,Kindle Edition,,,1818,,2024/01/02,,,read,,,,1,0
+1003,Dracula,Bram Stoker,"Stoker, Bram",,,"9.78014E+12",0,4.0,,,,,1897,05/03/2024,2024/01/02,horror,horror (#1),currently-reading,,,,0,0
+1004,Moby-Dick,Herman Melville,"Melville, Herman",,,,3,3.5,,,,,1851,,2024/01/02,,,did-not-finish,,,,0,0
+1001,Pride and Prejudice,Jane Austen,"Austen, Jane",,,,5,4.29,,,,,1813,,2024/01/02,,,read,,,,1,0
+,The Raven <script>alert(1)</script>,Edgar Allan Poe,,,,,2,,,,,,,,,,,read,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,

@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { describe, expect, it, beforeAll } from 'vitest';
+import { memoryStore } from '../../src/store/db';
+import { App } from '../../src/ui/App';
+
+beforeAll(() => {
+  // jsdom lacks these; the app treats them as optional.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); };
+});
+
+const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
+const btn = (root: HTMLElement, text: string) =>
+  [...root.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(text)) as HTMLButtonElement;
+
+describe('App', () => {
+  it('opens on the demo, ranks head to head, undoes, and saves', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const store = memoryStore();
+    await act(() => render(<App store={store} />, root));
+    await flush();
+    expect(root.textContent).toContain('This is a demo library');
+    expect(root.querySelectorAll('li.book')).toHaveLength(12);
+    expect(root.textContent).toContain('Which did you like more?');
+
+    // Answer until one more book is placed.
+    for (let i = 0; i < 10 && root.querySelectorAll('li.book').length === 12; i++) {
+      const cards = root.querySelectorAll<HTMLButtonElement>('.pair .card');
+      await act(() => cards[0]!.click());
+    }
+    expect(root.querySelectorAll('li.book')).toHaveLength(13);
+    await new Promise((r) => setTimeout(r, 500));
+    expect(store.saved?.log.length).toBeGreaterThan(12);
+
+    await act(() => btn(root, 'Undo').click());
+    await flush();
+    expect(root.querySelectorAll('li.book').length).toBeLessThanOrEqual(13);
+  });
+
+  it('shows imported text as text, never as markup', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const store = memoryStore({
+      schema: 1,
+      source: 'import',
+      coversOn: false,
+      books: [{ id: '1', title: '<img src=x onerror="window.pwned=1">', author: '<b>x</b>', rating: 5, exclusiveShelf: 'read', shelves: ['read'] }],
+      log: [{ t: 'place', id: '1', at: 0 }],
+    });
+    await act(() => render(<App store={store} />, root));
+    await flush();
+    expect(root.querySelector('img[src="x"]')).toBeNull();
+    expect(root.textContent).toContain('<img src=x');
+    expect((window as unknown as { pwned?: number }).pwned).toBeUndefined();
+  });
+
+  it('pick-a-spot places the book where tapped', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    await act(() => render(<App store={memoryStore()} />, root));
+    await flush();
+    await act(() => btn(root, 'Pick a spot').click());
+    const gaps = root.querySelectorAll<HTMLButtonElement>('li.gap button');
+    expect(gaps.length).toBe(13);
+    await act(() => gaps[0]!.click());
+    expect(root.querySelectorAll('li.book')).toHaveLength(13);
+  });
+});

@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+*.local
+.DS_Store
+# Never commit real reading data. Fixtures are synthetic and live in tests/fixtures.
+*goodreads_library_export*.csv
+book-ranker-backup-*.json

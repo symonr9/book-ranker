@@ -1,0 +1,31 @@
+import js from '@eslint/js';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  { ignores: ['dist', 'coverage', 'playwright-report', 'test-results'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    rules: {
+      // Imported titles and authors come from strangers' files. Never render them as HTML.
+      'no-restricted-properties': [
+        'error',
+        { property: 'innerHTML', message: 'Render text with JSX or textContent, never innerHTML.' },
+        { property: 'outerHTML', message: 'Render text with JSX or textContent, never outerHTML.' },
+        { property: 'insertAdjacentHTML', message: 'Render text with JSX, never HTML strings.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'No raw HTML in this app.' },
+        { selector: "CallExpression[callee.property.name='write'][callee.object.name='document']", message: 'No document.write.' },
+        { selector: "CallExpression[callee.name='eval'], NewExpression[callee.name='Function']", message: 'No eval.' },
+      ],
+      // fetch() is allowed only in the covers module (see the override below).
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Only src/covers may use the network.' }],
+      'no-control-regex': 'off',
+    },
+  },
+  { files: ['src/covers/**', 'tests/**', 'scripts/**', '*.config.*'], rules: { 'no-restricted-globals': 'off' } },
+);
