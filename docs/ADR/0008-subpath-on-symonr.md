@@ -5,11 +5,17 @@ Accepted, Dec 31, 2026. Changes the hosting part of ADR 4: Book Ranker still dep
 Netlify site, but readers use it at `https://symonr.com/book-ranker/`.
 
 ## Decision
-- Symon-site's `netlify.toml` redirects `/book-ranker` to `/book-ranker/` and proxies
-  `/book-ranker/*` to this site's `.netlify.app` address. Both sites are on the same Netlify team,
-  which internal rewrites require. Each repo deploys on its own.
-- Every URL in the build stays relative (Vite `base: './'`), checked after each build by
-  `scripts/check-size.mjs`, so the same build works at a site root and under the path.
+- Symon-site's `netlify.toml` proxies `/book-ranker/*` to
+  `https://book-ranker-symonr.netlify.app/book-ranker/:splat`. Both sites are on the same Netlify
+  team, which internal rewrites require. Each repo deploys on its own.
+- The app is built under `/book-ranker/` (Vite `base`, output in `dist/book-ranker/`), and this
+  site redirects `/` there, so the path is the same on both hosts.
+- Why not relative URLs and a `/book-ranker` → `/book-ranker/` redirect: Netlify matches redirect
+  rules regardless of a trailing slash and "you cannot use a redirect rule to add or remove a
+  trailing slash" ([Redirect options](https://docs.netlify.com/manage/routing/redirects/redirect-options/)).
+  That rule looped, and without it, relative asset URLs break when the address has no slash.
+  Absolute URLs under the folder work either way. `scripts/check-size.mjs` checks every URL in the
+  page, CSS and manifest after each build.
 - HSTS here drops `includeSubDomains`: served from symonr.com it would bind every subdomain of
   that domain, which isn't this app's decision to make.
 

@@ -56,7 +56,7 @@ platform-free (lint enforces it), so both apps will share it: see [ADR 5](docs/A
 ## Run it
 ```sh
 npm ci          # Node 22+
-npm run dev     # http://localhost:5173
+npm run dev     # http://localhost:5173/book-ranker/
 npm test        # unit + property tests
 npm run test:e2e
 ```
