@@ -113,4 +113,22 @@ describe('App', () => {
     expect(root.querySelector('li.book.sel')).not.toBeNull();
     expect(document.querySelector('dialog[open] .scores')).toBeNull();
   });
+
+  it('a double tap on the pair records one answer', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const store = memoryStore();
+    await act(() => render(<App store={store} />, root));
+    await flush();
+    await act(() => btn(root, 'Head to head').click());
+    const before = 12; // the demo's log: 12 placements
+    const card = root.querySelector<HTMLButtonElement>('.pair .card')!;
+    await act(() => {
+      card.click();
+      card.click(); // lands before the re-render
+    });
+    await new Promise((r) => setTimeout(r, 500));
+    expect(store.saved!.log.length).toBe(before + 1);
+  });
 });
+

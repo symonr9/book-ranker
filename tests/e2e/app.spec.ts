@@ -13,7 +13,8 @@ test('demo opens part-ranked and head to head places a book', async ({ page }) =
   await expect(page.locator('li.book')).toHaveCount(12);
   await page.getByRole('button', { name: 'Head to head' }).click();
   const panel = page.getByRole('region', { name: 'Which did you like more?' });
-  for (let i = 0; i < 8 && (await page.locator('li.book').count()) === 12; i++) {
+  // About 7 picks with the demo's star ratings; a click on a pair that was already answered is ignored.
+  for (let i = 0; i < 20 && (await page.locator('li.book').count()) === 12; i++) {
     await panel.locator('.card').first().click();
   }
   await expect(page.locator('li.book')).toHaveCount(13);

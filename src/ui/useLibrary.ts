@@ -15,6 +15,8 @@ export interface Library {
   state: Saved;
   byId: Map<string, Book>;
   ranking: Ranking;
+  /** The ranking as of the last change, even before a re-render (for guarding quick double taps). */
+  rankingNow(): Ranking;
   /** Bumps on every change so memoized views recompute. */
   version: number;
   /** Bumps only when the order changes (not on head-to-head picks), so the long list can skip re-rendering. */
@@ -169,5 +171,5 @@ export function useLibrary(store: Store): Library {
   );
 
   const byId = useMemo(() => new Map(state.books.map((b) => [b.id, b])), [state.books]);
-  return { ready, readOnly, saveFailed, state, byId, ranking: rankingRef.current, version, orderVersion, add, undo, replace, setCovers, setDetails, setBackup };
+  return { ready, readOnly, saveFailed, state, byId, ranking: rankingRef.current, rankingNow: () => rankingRef.current, version, orderVersion, add, undo, replace, setCovers, setDetails, setBackup };
 }

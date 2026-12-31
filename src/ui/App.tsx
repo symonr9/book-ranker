@@ -86,8 +86,15 @@ export function App({ store }: { store: Store }) {
   const label = [what, filter.year ? String(filter.year) : ''].filter(Boolean).join(' ');
   const activeFilter = filter.shelf ?? (filter.rating !== undefined ? `${filter.rating}★` : '');
 
+  // A quick second tap can land on the pair before it re-renders. Answer only the pair that is
+  // still current, so a double tap never records the same answer twice.
+  function current() {
+    const now = view(byId, lib.rankingNow(), filter, topN);
+    return now.turn && turn && now.turn.id === turn.id && now.turn.vs === turn.vs ? now : null;
+  }
   function pick(winner: 'new' | 'old') {
-    lib.add(answer(r, v, topN, winner));
+    const now = current();
+    if (now) lib.add(answer(lib.rankingNow(), now, topN, winner));
   }
 
   // ← and → pick, anywhere on the page, unless a dialog is open or a field has focus.
@@ -277,7 +284,7 @@ export function App({ store }: { store: Store }) {
               <TrashIcon /> Clear everything
             </button>
           </div>
-          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
+          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} aria-label="Restore from backup file" onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
         </header>
 
         {reminder && (
@@ -451,7 +458,7 @@ export function App({ store }: { store: Store }) {
             <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || locked}>
               Back
             </button>
-            <button type="button" onClick={() => lib.add(tie(r, v))} disabled={!opponent || locked}>
+            <button type="button" onClick={() => { const now = current(); if (now) lib.add(tie(lib.rankingNow(), now)); }} disabled={!opponent || locked}>
               Can't decide
             </button>
             <button type="button" onClick={() => lib.add([{ t: 'later', id: pending.id }])} disabled={v.queue.length < 2 || locked}>
