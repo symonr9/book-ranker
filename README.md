@@ -51,7 +51,7 @@ platform-free (lint enforces it), so both apps will share it: see [ADR 5](docs/A
 ## Numbers
 - **33 KB** of JavaScript gzipped (budget 100 KB, checked in CI).
 - Lighthouse performance, accessibility and best practices: 95+ required in CI.
-- 45 unit, property and UI tests, plus 6 Playwright tests that run on Chromium, Firefox, WebKit and a phone size, with axe.
+- 46 unit, property and UI tests, plus 6 Playwright tests that run on Chromium, Firefox, WebKit and a phone size, with axe.
 
 ## Run it
 ```sh
