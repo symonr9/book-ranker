@@ -13,6 +13,7 @@ import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
 import { ShareDialog } from './ShareDialog';
+import { BookIcon, HiddenIcon, ImageIcon, ImportIcon, MoreIcon, RestoreIcon, SaveIcon, ShareIcon, TrashIcon, UndoIcon } from './icons';
 import { demoState, useLibrary } from './useLibrary';
 
 const AUTHOR = 'Symon';
@@ -192,20 +193,52 @@ export function App({ store }: { store: Store }) {
   return (
     <CoversProvider value={covers}>
       <main class={placing ? 'placing' : ''}>
-        <header>
-          <h1>Book Ranker</h1>
-          <p class="sub">Rank every book you've read, two at a time. Everything stays in this browser.</p>
+        <header class="appbar">
+          <div class="brand">
+            <BookIcon />
+            <h1>Book Ranker</h1>
+          </div>
+          <div class="actions">
+            <button type="button" class="icon-btn" aria-label="Undo" title="Undo" onClick={lib.undo} disabled={!lib.state.log.length || locked}>
+              <UndoIcon />
+            </button>
+            <button type="button" class="icon-btn" aria-label="Share your top books" title="Share" onClick={() => setDialog('share')} disabled={!v.visible.length}>
+              <ShareIcon />
+            </button>
+            <button type="button" class="icon-btn" aria-label="Import Goodreads file" title="Import Goodreads file" disabled={locked} onClick={() => setDialog('import')}>
+              <ImportIcon />
+            </button>
+            <button type="button" class="icon-btn" aria-label="More options" title="More" popovertarget="menu">
+              <MoreIcon />
+            </button>
+          </div>
+          <div id="menu" popover="auto" class="menu" aria-label="More options">
+            <button type="button" onClick={() => (closeMenu(), backup())}>
+              <SaveIcon /> Save a backup file
+            </button>
+            <button type="button" disabled={locked} onClick={() => (closeMenu(), restoreRef.current?.click())}>
+              <RestoreIcon /> Restore from backup
+            </button>
+            <button type="button" onClick={() => (closeMenu(), setDialog('out'))}>
+              <HiddenIcon /> Left out · {r.out.length}
+            </button>
+            <button type="button" disabled={locked} onClick={() => (closeMenu(), lib.setCovers(!covers.on))}>
+              <ImageIcon /> {covers.on ? 'Turn covers off' : 'Turn covers on'}
+            </button>
+            <button type="button" class="danger" disabled={locked} onClick={() => (closeMenu(), setDialog('clear'))}>
+              <TrashIcon /> Clear everything
+            </button>
+          </div>
+          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
         </header>
 
         {demo && (
-          <section class="banner" aria-label="Demo">
-            <p>
-              <b>This is a demo library</b> of public-domain classics with sample ratings. Import your Goodreads export to rank your own books.
-            </p>
-            <button type="button" class="primary" disabled={locked} onClick={() => setDialog('import')}>
-              Import my Goodreads books
+          <p class="demo-note">
+            <span>Demo library of classics with sample ratings.</span>
+            <button type="button" class="link" disabled={locked} onClick={() => setDialog('import')}>
+              Import your Goodreads books
             </button>
-          </section>
+          </p>
         )}
         {lib.readOnly && (
           <p class="warn" role="alert">
@@ -218,7 +251,7 @@ export function App({ store }: { store: Store }) {
           </p>
         )}
 
-        <div class="bar">
+        <div class="controls">
           <div class="seg" role="group" aria-label="How to place books">
             <button type="button" aria-pressed={mode === 'pick'} onClick={() => setMode('pick')}>
               Pick a spot
@@ -227,44 +260,11 @@ export function App({ store }: { store: Store }) {
               Head to head
             </button>
           </div>
-          <label class="select">
-            <span>Goal</span>
-            <select value={topN} onChange={(e) => setTopN(Number((e.currentTarget as HTMLSelectElement).value) as TopN)}>
-              <option value={0}>Rank everything</option>
-              <option value={25}>My top 25</option>
-              <option value={10}>My top 10</option>
-            </select>
-          </label>
-          <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || locked}>
-            Undo
-          </button>
-          <button type="button" onClick={() => setDialog('share')} disabled={!v.visible.length}>
-            Share
-          </button>
-          <button type="button" popovertarget="menu">
-            More
-          </button>
-          <div id="menu" popover="auto" class="menu" aria-label="More">
-            <button type="button" disabled={locked} onClick={() => (closeMenu(), setDialog('import'))}>
-              {demo ? 'Import Goodreads file' : 'Import a newer Goodreads file'}
-            </button>
-            <button type="button" onClick={() => (closeMenu(), backup())}>
-              Save a backup file
-            </button>
-            <button type="button" disabled={locked} onClick={() => (closeMenu(), restoreRef.current?.click())}>
-              Restore from backup
-            </button>
-            <button type="button" onClick={() => (closeMenu(), setDialog('out'))}>
-              Left out · {r.out.length}
-            </button>
-            <button type="button" disabled={locked} onClick={() => (closeMenu(), lib.setCovers(!covers.on))}>
-              {covers.on ? 'Turn covers off' : 'Turn covers on'}
-            </button>
-            <button type="button" class="danger" disabled={locked} onClick={() => (closeMenu(), setDialog('clear'))}>
-              Clear everything
-            </button>
-          </div>
-          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
+          <select aria-label="Goal" value={topN} onChange={(e) => setTopN(Number((e.currentTarget as HTMLSelectElement).value) as TopN)}>
+            <option value={0}>Rank all</option>
+            <option value={25}>Top 25</option>
+            <option value={10}>Top 10</option>
+          </select>
         </div>
 
         {years.length > 0 && (

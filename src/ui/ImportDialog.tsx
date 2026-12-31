@@ -42,18 +42,9 @@ export function ImportDialog(props: { open: boolean; onClose: () => void; onImpo
   const count = result ? result.books.filter((b) => chosen.includes(b.exclusiveShelf)).length : 0;
 
   return (
-    <Dialog open={props.open} title="Import your Goodreads books" onClose={close} wide>
+    <Dialog open={props.open} title="Import from Goodreads" onClose={close} wide>
       {!result && (
         <>
-          <ol class="steps">
-            <li>
-              On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> under Tools.
-            </li>
-            <li>
-              Choose <b>Export Library</b> and download the file when its link appears. Big libraries can take a few minutes.
-            </li>
-            <li>Choose that file here. Don't open and re-save it in a spreadsheet first.</li>
-          </ol>
           <label
             class={`drop${dragging ? ' over' : ''}`}
             onDragOver={(e) => {
@@ -67,8 +58,8 @@ export function ImportDialog(props: { open: boolean; onClose: () => void; onImpo
               void readFile(e.dataTransfer?.files[0]);
             }}
           >
-            <span>Drop goodreads_library_export.csv here, or</span>
-            <span class="button primary">Choose file</span>
+            <span class="button primary">Choose your Goodreads file</span>
+            <span class="note">or drop goodreads_library_export.csv here</span>
             <input
               type="file"
               accept=".csv,text/csv"
@@ -76,7 +67,19 @@ export function ImportDialog(props: { open: boolean; onClose: () => void; onImpo
               onChange={(e) => void readFile((e.currentTarget as HTMLInputElement).files?.[0])}
             />
           </label>
-          <p class="note">The file is read here in your browser. It isn't uploaded anywhere, and reviews and private notes in it are ignored.</p>
+          <details class="howto">
+            <summary>How to get your Goodreads export</summary>
+            <ol class="steps">
+              <li>
+                On a computer, open Goodreads, go to <b>My Books</b>, then <b>Import and export</b> under Tools.
+              </li>
+              <li>
+                Choose <b>Export Library</b> and download the file when its link appears. Big libraries can take a few minutes.
+              </li>
+              <li>Choose that file here. Don't open and re-save it in a spreadsheet first.</li>
+            </ol>
+          </details>
+          <p class="note">Read here in your browser, never uploaded. Reviews and private notes are ignored.</p>
         </>
       )}
       {error && (

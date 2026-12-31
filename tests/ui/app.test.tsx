@@ -13,7 +13,7 @@ beforeAll(() => {
 
 const flush = () => act(() => new Promise((r) => setTimeout(r, 20)));
 const btn = (root: HTMLElement, text: string) =>
-  [...root.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith(text)) as HTMLButtonElement;
+  [...root.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').trim().startsWith(text)) as HTMLButtonElement;
 
 describe('App', () => {
   it('opens on the demo, ranks head to head, undoes, and saves', async () => {
@@ -22,7 +22,7 @@ describe('App', () => {
     const store = memoryStore();
     await act(() => render(<App store={store} />, root));
     await flush();
-    expect(root.textContent).toContain('This is a demo library');
+    expect(root.textContent).toContain('Demo library of classics');
     expect(root.querySelectorAll('li.book')).toHaveLength(12);
     expect(root.querySelectorAll('li.gap button').length).toBe(13); // pick a spot is the default
     await act(() => btn(root, 'Head to head').click());

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 
 test('demo opens part-ranked and head to head places a book', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('This is a demo library')).toBeVisible();
+  await expect(page.getByText('Demo library of classics')).toBeVisible();
   await expect(page.locator('li.book')).toHaveCount(12);
   await page.getByRole('button', { name: 'Head to head' }).click();
   const panel = page.getByRole('region', { name: 'Which did you like more?' });
@@ -32,12 +32,12 @@ test('arrow keys pick', async ({ page }) => {
 
 test('imports a Goodreads export and counts only the read shelf by default', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Import my Goodreads books' }).click();
+  await page.getByRole('button', { name: 'Import Goodreads file' }).click();
   const file = fileURLToPath(new URL('../fixtures/goodreads-sample.csv', import.meta.url));
   await page.locator('dialog input[type=file]').setInputFiles(file);
   await expect(page.getByRole('checkbox', { name: /read/ }).first()).toBeChecked();
   await page.getByRole('button', { name: /Import without covers/ }).click();
-  await expect(page.getByText('This is a demo library')).toHaveCount(0);
+  await expect(page.getByText('Demo library of classics')).toHaveCount(0);
   await page.getByRole('button', { name: 'Head to head' }).click();
   await expect(page.getByText('Your first book')).toBeVisible();
   // The script-looking title shows as text.
@@ -46,7 +46,7 @@ test('imports a Goodreads export and counts only the read shelf by default', asy
 
 test('share draws a preview', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Share' }).click();
+  await page.getByRole('button', { name: 'Share your top books' }).click();
   await expect(page.getByRole('img', { name: /Your top 10 books/ })).toBeVisible();
 });
 
@@ -54,7 +54,7 @@ test('no accessibility violations on the main screen and the import dialog', asy
   await page.goto('/');
   const main = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(main.violations).toEqual([]);
-  await page.getByRole('button', { name: 'Import my Goodreads books' }).click();
+  await page.getByRole('button', { name: 'Import Goodreads file' }).click();
   const dialog = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
   expect(dialog.violations).toEqual([]);
 });
@@ -63,7 +63,7 @@ test('5,000 books stay responsive', async ({ page }) => {
   const rows = ['Book Id,Title,Author,My Rating,Exclusive Shelf'];
   for (let i = 1; i <= 5000; i++) rows.push(`${i},Book number ${i},Author ${i % 300},${(i % 5) + 1},read`);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Import my Goodreads books' }).click();
+  await page.getByRole('button', { name: 'Import Goodreads file' }).click();
   await page.locator('dialog input[type=file]').setInputFiles({ name: 'big.csv', mimeType: 'text/csv', buffer: Buffer.from(rows.join('\n')) });
   const t0 = Date.now();
   await page.getByRole('button', { name: /Import without covers/ }).click();
