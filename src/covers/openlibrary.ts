@@ -1,4 +1,4 @@
-import type { Book } from '../types';
+import type { Book } from '../core/types';
 import type { CoverRecord, Store } from '../store/db';
 
 /**

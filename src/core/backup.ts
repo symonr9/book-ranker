@@ -1,6 +1,6 @@
 import * as v from 'valibot';
-import type { Book, Entry } from '../types';
-import { cleanText } from '../import/normalize';
+import type { Book, Entry } from './types';
+import { cleanText } from './import/normalize';
 
 /**
  * A backup file is untrusted input, exactly like an import: someone may hand-edit it or send a

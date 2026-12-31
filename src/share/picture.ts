@@ -1,5 +1,5 @@
-import type { Book } from '../types';
-import { shortTitle } from '../import/normalize';
+import type { Book } from '../core/types';
+import { shortTitle } from '../core/import/normalize';
 
 export interface PictureItem {
   book: Book;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { drawPicture, shareOrDownload, toBlob, type PictureItem } from '../share/picture';
-import type { Book } from '../types';
+import type { Book } from '../core/types';
 import { useCovers } from './covers';
 import { Dialog } from './Dialog';
 

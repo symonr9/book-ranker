@@ -35,4 +35,18 @@ export default tseslint.config(
     },
   },
   { files: ['src/covers/**', 'tests/**', 'scripts/**', '*.config.*'], rules: { 'no-restricted-globals': 'off' } },
+  {
+    // src/core is shared with the future Expo app: plain TypeScript, no DOM, no storage, no network.
+    files: ['src/core/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['../ui/*', '../store/*', '../covers/*', '../share/*', '../*.css', 'preact', 'preact/*'], message: 'src/core must not depend on the web app.' }] }],
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'indexedDB', 'fetch', 'XMLHttpRequest', 'location', 'HTMLElement'].map((name) => ({
+          name,
+          message: 'src/core runs on web and React Native; keep platform code outside it.',
+        })),
+      ],
+    },
+  },
 );

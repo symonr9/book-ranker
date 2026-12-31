@@ -1,8 +1,8 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { Entry, TopN } from '../../src/types';
-import { replay, undo } from '../../src/rank/replay';
-import { answer, tie, view } from '../../src/rank/session';
+import type { Entry, TopN } from '../../src/core/types';
+import { replay, undo } from '../../src/core/rank/replay';
+import { answer, tie, view } from '../../src/core/rank/session';
 import { makeBooks } from '../helpers';
 
 /** Rank a whole library by answering every head-to-head question from a fixed true order. */

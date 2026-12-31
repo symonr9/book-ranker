@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { DEFAULT_SHELVES, MAX_BYTES, friendlyError, parseGoodreads, type ImportResult } from '../import/goodreads';
+import { DEFAULT_SHELVES, MAX_BYTES, friendlyError, parseGoodreads, type ImportResult } from '../core/import/goodreads';
 import { Dialog } from './Dialog';
 
 export interface ImportChoice {

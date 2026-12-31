@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry } from '../../src/types';
-import { mergeImport } from '../../src/rank/merge';
-import { replay } from '../../src/rank/replay';
-import { makeBackup, readBackup } from '../../src/store/backup';
-import { surprises } from '../../src/rank/insights';
+import type { Entry } from '../../src/core/types';
+import { mergeImport } from '../../src/core/rank/merge';
+import { replay } from '../../src/core/rank/replay';
+import { makeBackup, readBackup } from '../../src/core/backup';
+import { surprises } from '../../src/core/rank/insights';
 import { wrapText } from '../../src/share/picture';
 import { makeBooks } from '../helpers';
 

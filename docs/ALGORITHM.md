@@ -17,7 +17,7 @@ has nothing to show until it finishes.
 
 ## Facts, not positions
 An answer is stored as a fact against a book id: "A beat B". The search range for a pending book is worked
-out from its facts each time ([src/rank/search.ts](../src/rank/search.ts)), so facts stay true when the
+out from its facts each time ([src/rank/search.ts](../src/core/rank/search.ts)), so facts stay true when the
 reader changes filter or other books are placed in between. If the reader contradicts an earlier answer,
 the newer one wins.
 
@@ -52,7 +52,7 @@ The star prior can beat the floor because it uses information the floor doesn't 
 
 ## The decision log
 The saved state is only the books and an append-only log of answers. The ranking is derived by replaying it
-([src/rank/replay.ts](../src/rank/replay.ts)). That makes Undo exact (drop the last answer), backups trivial
+([src/rank/replay.ts](../src/core/rank/replay.ts)). That makes Undo exact (drop the last answer), backups trivial
 (the log is the backup), migrations simple, and any bug report replayable. Property tests
 ([tests/property/rank.test.ts](../tests/property/rank.test.ts)) check that answers from a fixed order give that
 order, that any log keeps every book in exactly one place, and that Undo is an exact inverse.

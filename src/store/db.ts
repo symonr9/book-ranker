@@ -1,4 +1,4 @@
-import type { Book, Entry } from '../types';
+import type { Book, Entry } from '../core/types';
 
 /** Everything Book Ranker keeps. All of it lives in this browser, nowhere else. */
 export interface Saved {

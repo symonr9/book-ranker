@@ -1,13 +1,13 @@
 import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { chooseShelves } from '../import/goodreads';
-import { surprises } from '../rank/insights';
-import { mergeImport } from '../rank/merge';
-import { answer, placeAt, tie, view } from '../rank/session';
-import { picksLeft } from '../rank/search';
+import { chooseShelves } from '../core/import/goodreads';
+import { surprises } from '../core/rank/insights';
+import { mergeImport } from '../core/rank/merge';
+import { answer, placeAt, tie, view } from '../core/rank/session';
+import { picksLeft } from '../core/rank/search';
 import { askPersist, type Store } from '../store/db';
-import { makeBackup, readBackup } from '../store/backup';
-import type { Book, Entry, Filter, TopN } from '../types';
+import { makeBackup, readBackup } from '../core/backup';
+import type { Book, Entry, Filter, TopN } from '../core/types';
 import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
@@ -22,7 +22,7 @@ export function App({ store }: { store: Store }) {
   const lib = useLibrary(store);
   const covers = useCoverLoader(store, lib.state.coversOn === true);
   const [filter, setFilter] = useState<Filter>({});
-  const [mode, setMode] = useState<'h2h' | 'pick'>('h2h');
+  const [mode, setMode] = useState<'h2h' | 'pick'>('pick');
   const [topN, setTopN] = useState<TopN>(0);
   const [moving, setMoving] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'' | 'import' | 'share' | 'out' | 'clear' | 'restore'>('');
@@ -204,11 +204,11 @@ export function App({ store }: { store: Store }) {
 
         <div class="bar">
           <div class="seg" role="group" aria-label="How to place books">
-            <button type="button" aria-pressed={mode === 'h2h'} onClick={() => setMode('h2h')}>
-              Head to head
-            </button>
             <button type="button" aria-pressed={mode === 'pick'} onClick={() => setMode('pick')}>
               Pick a spot
+            </button>
+            <button type="button" aria-pressed={mode === 'h2h'} onClick={() => setMode('h2h')}>
+              Head to head
             </button>
           </div>
           <label class="select">
@@ -319,9 +319,11 @@ export function App({ store }: { store: Store }) {
                   onClick={() => lib.add(placeAt(byId, r, v, pending.id, turn.settled ? turn.bounds.lo : 0))}
                   disabled={locked}
                 >
-                  <Cover book={pending} size="md" />
-                  <span class="t">{pending.title}</span>
-                  <span class="a">Tap to put it at #{turn.settled ? turn.bounds.lo + 1 : 1}</span>
+                  <Cover book={pending} />
+                  <span class="meta">
+                    <span class="t">{pending.title}</span>
+                    <span class="a">Tap to put it at #{turn.settled ? turn.bounds.lo + 1 : 1}</span>
+                  </span>
                 </button>
               </div>
             </>
@@ -474,10 +476,12 @@ function Gap({ k, onPick }: { k: number; onPick: (k: number) => void }) {
 function PairCard({ book, tag, onPick, disabled }: { book: Book; tag: string; onPick: () => void; disabled: boolean }) {
   return (
     <button type="button" class="card" onClick={onPick} disabled={disabled}>
-      <Cover book={book} size="md" />
-      <span class="t">{book.title}</span>
-      <span class="a">{book.author}</span>
-      <span class="tag">{tag}</span>
+      <Cover book={book} />
+      <span class="meta">
+        <span class="t">{book.title}</span>
+        <span class="a">{book.author}</span>
+        <span class="tag">{tag}</span>
+      </span>
     </button>
   );
 }

@@ -1,4 +1,4 @@
-import type { Book } from '../src/types';
+import type { Book } from '../src/core/types';
 
 export function makeBooks(n: number, rating: (i: number) => Book['rating'] = () => 0): Book[] {
   return Array.from({ length: n }, (_, i) => ({

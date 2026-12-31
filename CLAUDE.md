@@ -10,7 +10,7 @@ every change traces to a spec line and a test.
 - **No real reading data** in fixtures, tests, docs or commits. Use public-domain titles and made-up ratings.
 - **Never keep `My Review` or `Private Notes`** from an import, not even in memory longer than parsing.
 - **No new runtime dependency** without an ADR in docs/ADR explaining why and its gzipped size.
-- **Ranking logic stays pure** (src/rank): no DOM, no storage, no clock. Property tests in tests/property cover it.
+- **src/core stays platform-free.** Ranking, import, backup and types live there with no DOM, storage, network or clock, because a future Expo app will share them (see docs/ADR/0005-shared-core.md). ESLint enforces it. Property tests in tests/property cover the ranking.
 - **The saved state is the decision log.** Don't add stored derived state; derive it by replaying.
   A change to the log format needs a migration in src/store/db.ts and a test with an old saved file.
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { DEMO_BOOKS, DEMO_LOG } from '../demo/library';
-import { applyEntry, replay, undo as undoLog, type Ranking } from '../rank/replay';
-import type { Book, Entry } from '../types';
+import { DEMO_BOOKS, DEMO_LOG } from '../core/demo/library';
+import { applyEntry, replay, undo as undoLog, type Ranking } from '../core/rank/replay';
+import type { Book, Entry } from '../core/types';
 import { claimWriter, type Saved, type Store } from '../store/db';
 
 export const demoState = (): Saved => ({ schema: 1, source: 'demo', books: DEMO_BOOKS, log: DEMO_LOG, coversOn: true });

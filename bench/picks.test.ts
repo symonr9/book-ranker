@@ -1,10 +1,10 @@
 // Counts head-to-head picks for different library sizes, for docs/ALGORITHM.md. Run: npm run bench:picks
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
-import { applyEntry, createRanking } from '../src/rank/replay';
-import { answer, view } from '../src/rank/session';
+import { applyEntry, createRanking } from '../src/core/rank/replay';
+import { answer, view } from '../src/core/rank/session';
 import { makeBooks } from '../tests/helpers';
-import type { TopN } from '../src/types';
+import type { TopN } from '../src/core/types';
 
 function run(n: number, noise: number, useStars: boolean, topN: TopN) {
   // true order 0..n-1; stars follow the order with some noise

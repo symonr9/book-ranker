@@ -24,6 +24,8 @@ describe('App', () => {
     await flush();
     expect(root.textContent).toContain('This is a demo library');
     expect(root.querySelectorAll('li.book')).toHaveLength(12);
+    expect(root.querySelectorAll('li.gap button').length).toBe(13); // pick a spot is the default
+    await act(() => btn(root, 'Head to head').click());
     expect(root.textContent).toContain('Which did you like more?');
 
     // Answer until one more book is placed.
@@ -62,7 +64,6 @@ describe('App', () => {
     document.body.append(root);
     await act(() => render(<App store={memoryStore()} />, root));
     await flush();
-    await act(() => btn(root, 'Pick a spot').click());
     const gaps = root.querySelectorAll<HTMLButtonElement>('li.gap button');
     expect(gaps.length).toBe(13);
     await act(() => gaps[0]!.click());

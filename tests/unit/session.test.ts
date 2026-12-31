@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Entry } from '../../src/types';
-import { replay } from '../../src/rank/replay';
-import { answer, placeAt, tie, view } from '../../src/rank/session';
-import { mergeImport } from '../../src/rank/merge';
-import { readBackup, makeBackup } from '../../src/store/backup';
+import type { Entry } from '../../src/core/types';
+import { replay } from '../../src/core/rank/replay';
+import { answer, placeAt, tie, view } from '../../src/core/rank/session';
+import { mergeImport } from '../../src/core/rank/merge';
+import { readBackup, makeBackup } from '../../src/core/backup';
 import { makeBooks } from '../helpers';
 
 const placeAll = (ids: string[]): Entry[] => ids.map((id, at) => ({ t: 'place', id, at }));

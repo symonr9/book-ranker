@@ -17,6 +17,6 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts', 'tests/property/**/*.test.ts', 'tests/ui/**/*.test.tsx'],
     environment: 'node',
-    coverage: { include: ['src/rank/**', 'src/import/**'] },
+    coverage: { include: ['src/core/**'] },
   },
 });

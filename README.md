@@ -41,6 +41,10 @@ xychart-beta
   bar [19185, 17671, 2410]
 ```
 
+## Roadmap
+An Expo app for iPhone and Android is next. The ranking, import and backup logic in `src/core` is
+platform-free (lint enforces it), so both apps will share it: see [ADR 5](docs/ADR/0005-shared-core.md).
+
 ## Numbers
 - **28 KB** of JavaScript gzipped (budget 100 KB, checked in CI).
 - Lighthouse performance, accessibility and best practices: 95+ required in CI.
@@ -58,7 +62,7 @@ npm run test:e2e
 - [SPEC.md](docs/SPEC.md): every requirement and edge case, each traced to tests
 - [ALGORITHM.md](docs/ALGORITHM.md): why binary insertion, the star prior and the decision log
 - [AI-WORKFLOW.md](docs/AI-WORKFLOW.md): how this was built with an AI agent, and the gates
-- [ADR](docs/ADR): decisions on stack, storage, covers and hosting
+- [ADR](docs/ADR): decisions on stack, storage, covers, hosting and the shared core
 - [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md)
 
 ## Credits

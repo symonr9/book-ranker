@@ -7,7 +7,7 @@ Status: **v1**.
 - **P1** Opens on a demo library of public-domain classics with sample ratings, 12 already ranked. (ui/app.test, e2e)
 - **P2** Imports a Goodreads CSV export by file picker or drag and drop. (unit/import, e2e)
 - **P3** Counts only the `read` exclusive shelf by default; other exclusive shelves (currently-reading, did-not-finish, custom) are listed to turn on. (unit/import, e2e)
-- **P4** Ranks head to head (binary insertion) or by picking a spot; Undo, Later, Can't decide (next to the book it was compared with), Leave out, Put back, Move; Restore asks first. (property/rank, unit/session, ui/app.test)
+- **P4** Ranks by picking a spot (the default) or head to head (binary insertion), with a compact sticky panel; Undo, Later, Can't decide (next to the book it was compared with), Leave out, Put back, Move; Restore asks first. (property/rank, unit/session, ui/app.test)
 - **P5** Star ratings narrow the head-to-head search; answers always decide the final position. (property/rank)
 - **P6** "My top 10/25" goal: a book first meets the book at #N; losing skips it until the goal is off. (property/rank)
 - **P7** Filters by the reader's own shelves and by star rating. One global ranking; inside a filter a book is compared only with books in the filter. (property/rank)
@@ -35,6 +35,8 @@ Status: **v1**.
 - **S3** Network only in `src/covers`; no referrer; credentials omitted. (lint)
 - **S4** CSP, Referrer-Policy, Permissions-Policy, nosniff, COOP and HSTS sent by Netlify (`netlify.toml`).
 - **S5** Reviews and private notes are never stored. (unit/import)
+
+- **S6** `src/core` has no DOM, storage, network or Preact, so the future Expo app can share it. (lint)
 
 ## Quality targets
 - **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). v0.1: 28 KB.

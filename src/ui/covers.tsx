@@ -2,9 +2,9 @@ import { createContext } from 'preact';
 import { useContext, useEffect, useMemo, useState } from 'preact/hooks';
 import { CoverLoader } from '../covers/openlibrary';
 import { tileHue } from '../share/picture';
-import { shortTitle } from '../import/normalize';
+import { shortTitle } from '../core/import/normalize';
 import type { CoverRecord, Store } from '../store/db';
-import type { Book } from '../types';
+import type { Book } from '../core/types';
 
 export interface Covers {
   on: boolean;

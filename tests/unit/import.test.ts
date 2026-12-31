@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chooseShelves, parseGoodreads } from '../../src/import/goodreads';
-import { cleanIsbn } from '../../src/import/isbn';
-import { cleanText, hashId, normalizeKey, shortTitle } from '../../src/import/normalize';
+import { chooseShelves, parseGoodreads } from '../../src/core/import/goodreads';
+import { cleanIsbn } from '../../src/core/import/isbn';
+import { cleanText, hashId, normalizeKey, shortTitle } from '../../src/core/import/normalize';
 
 const sample = readFileSync(new URL('../fixtures/goodreads-sample.csv', import.meta.url), 'utf8');
 

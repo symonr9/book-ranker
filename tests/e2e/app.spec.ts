@@ -11,6 +11,7 @@ test('demo opens part-ranked and head to head places a book', async ({ page }) =
   await page.goto('/');
   await expect(page.getByText('This is a demo library')).toBeVisible();
   await expect(page.locator('li.book')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Head to head' }).click();
   const panel = page.getByRole('region', { name: 'Which did you like more?' });
   for (let i = 0; i < 8 && (await page.locator('li.book').count()) === 12; i++) {
     await panel.locator('.card').first().click();
@@ -22,6 +23,7 @@ test('demo opens part-ranked and head to head places a book', async ({ page }) =
 
 test('arrow keys pick', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Head to head' }).click();
   await page.getByRole('region', { name: 'Which did you like more?' }).locator('.card').first().focus();
   const before = await page.locator('.panel .k').textContent();
   await page.keyboard.press('ArrowRight');
@@ -36,6 +38,7 @@ test('imports a Goodreads export and counts only the read shelf by default', asy
   await expect(page.getByRole('checkbox', { name: /read/ }).first()).toBeChecked();
   await page.getByRole('button', { name: /Import without covers/ }).click();
   await expect(page.getByText('This is a demo library')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Head to head' }).click();
   await expect(page.getByText('Your first book')).toBeVisible();
   // The script-looking title shows as text.
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
@@ -64,6 +67,7 @@ test('5,000 books stay responsive', async ({ page }) => {
   await page.locator('dialog input[type=file]').setInputFiles({ name: 'big.csv', mimeType: 'text/csv', buffer: Buffer.from(rows.join('\n')) });
   const t0 = Date.now();
   await page.getByRole('button', { name: /Import without covers/ }).click();
+  await page.getByRole('button', { name: 'Head to head' }).click();
   await page.getByRole('button', { name: /Book number/ }).first().click(); // first book to #1
   for (let i = 0; i < 20; i++) await page.getByRole('region', { name: 'Which did you like more?' }).locator('.card').first().click();
   expect(Date.now() - t0).toBeLessThan(15_000);
