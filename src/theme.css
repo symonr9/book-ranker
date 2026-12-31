@@ -366,16 +366,23 @@ textarea {
   display: contents;
 }
 
-/* Each row: the book (tap to move) and its menu button (ratings and notes). */
-.book {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: 4px;
+/* Each row is one card: the book (tap to move), with its menu button (ratings and notes)
+   sitting inside the card at the right. */
+:root[data-look] .book {
+  position: relative;
+  margin-bottom: 4px;
+}
+:root[data-look] .book-btn {
+  padding-inline-end: 44px;
 }
 :root[data-look] .details-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
   width: 36px;
   min-width: 36px;
+  min-height: 40px;
   padding: 0;
   border: 0;
   background: transparent;
