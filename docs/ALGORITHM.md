@@ -33,7 +33,10 @@ skip ahead after a single pick. A book that loses is "below the top N"; its fact
 rest later starts where it left off.
 
 ## Can't decide
-Places the book in the middle of what is still possible. It's logged as a placement, so Undo takes it back.
+Places the book right next to the book it was being compared with. It's logged as a placement, so Undo takes it back.
+
+## Filters
+There is one ranking. Inside a filter, a new book is compared only with books in that filter and placed just above the book it beat in the full list. The first book in an empty filter goes above the first ranked book with a lower star rating, so filtered ranking never pushes books to the bottom.
 
 ## Pick counts
 Simulated with a reader whose ranking follows their stars 80% of the time (`npm run bench:picks`,

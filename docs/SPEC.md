@@ -7,12 +7,12 @@ Status: **v1**.
 - **P1** Opens on a demo library of public-domain classics with sample ratings, 12 already ranked. (ui/app.test, e2e)
 - **P2** Imports a Goodreads CSV export by file picker or drag and drop. (unit/import, e2e)
 - **P3** Counts only the `read` exclusive shelf by default; other exclusive shelves (currently-reading, did-not-finish, custom) are listed to turn on. (unit/import, e2e)
-- **P4** Ranks head to head (binary insertion) or by picking a spot; Undo, Later, Can't decide, Leave out, Put back, Move. (property/rank, ui/app.test)
+- **P4** Ranks head to head (binary insertion) or by picking a spot; Undo, Later, Can't decide (next to the book it was compared with), Leave out, Put back, Move; Restore asks first. (property/rank, unit/session, ui/app.test)
 - **P5** Star ratings narrow the head-to-head search; answers always decide the final position. (property/rank)
 - **P6** "My top 10/25" goal: a book first meets the book at #N; losing skips it until the goal is off. (property/rank)
 - **P7** Filters by the reader's own shelves and by star rating. One global ranking; inside a filter a book is compared only with books in the filter. (property/rank)
 - **P8** Shares top 10 or 25 as a PNG: preview first, then the share sheet on a fresh tap, or a download. (e2e)
-- **P9** Re-import keeps the ranking, adds new books to the queue, matches edition switches by ISBN or title and author, and marks vanished books. (unit/merge-backup)
+- **P9** Re-import keeps the ranking, adds new books to the queue, matches edition switches by ISBN or title and author, marks vanished ranked books and drops vanished unranked ones. (unit/merge-backup, unit/session)
 - **P10** Backup and restore as a JSON file; Clear everything. (unit/merge-backup)
 - **P11** Surprises: books ranked at least a fifth of the list (3+ places) from their stars' position. (unit/merge-backup)
 - **P12** Covers from Open Library, asked once at import, with title tiles as fallback. (ui, manual)
@@ -37,7 +37,9 @@ Status: **v1**.
 - **S5** Reviews and private notes are never stored. (unit/import)
 
 ## Quality targets
-- **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). v0.1: 27 KB.
+- **Q1** Under 100 KB of JavaScript gzipped (`npm run size`). v0.1: 28 KB.
 - **Q2** Lighthouse 95+ for performance, accessibility and best practices (CI).
 - **Q3** axe finds no WCAG 2.2 AA violations on the main screen and the import dialog (e2e).
 - **Q4** 44 px targets, keyboard use (← → pick), light and dark, reduced motion, forced colors.
+- **E11** Nothing is accepted until saved data has loaded, so a tap on the demo can't overwrite a returning reader's ranking. (manual)
+- **E12** A read-only tab can't import, restore, clear or change covers. (manual)

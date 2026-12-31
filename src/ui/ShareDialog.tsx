@@ -63,7 +63,7 @@ export function ShareDialog(props: { open: boolean; onClose: () => void; books: 
     <Dialog open={props.open} title="Share your top books" onClose={props.onClose}>
       <div class="seg" role="group" aria-label="How many books">
         {([10, 25] as const).map((k) => (
-          <button type="button" aria-pressed={n === k} onClick={() => setN(k)} key={k} disabled={k === 25 && props.books.length < 2}>
+          <button type="button" aria-pressed={n === k} onClick={() => setN(k)} key={k} disabled={k === 25 && props.books.length <= 10}>
             Top {k}
           </button>
         ))}

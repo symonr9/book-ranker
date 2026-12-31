@@ -193,7 +193,7 @@ select {
 }
 .chips button {
   flex: none;
-  min-height: 38px;
+  min-height: 44px;
   border-radius: 999px;
   font-size: 14px;
   padding: 0 12px;
@@ -278,7 +278,7 @@ select {
 }
 .gap button {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   border: 2px dashed var(--acc);
   background: transparent;
   color: var(--acc);
@@ -389,7 +389,6 @@ select {
   gap: 6px;
 }
 .panel .col button {
-  min-height: 38px;
   font-size: 14px;
 }
 

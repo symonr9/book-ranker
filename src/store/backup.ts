@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import type { Book, Entry } from '../types';
+import { cleanText } from '../import/normalize';
 
 /**
  * A backup file is untrusted input, exactly like an import: someone may hand-edit it or send a
@@ -7,7 +8,7 @@ import type { Book, Entry } from '../types';
  * built from scratch (no prototype tricks survive JSON.parse + this schema).
  */
 const Id = v.pipe(v.string(), v.minLength(1), v.maxLength(40), v.regex(/^[\w:.-]+$/));
-const Text = (max: number) => v.pipe(v.string(), v.maxLength(max));
+const Text = (max: number) => v.pipe(v.string(), v.maxLength(max), v.transform((s) => cleanText(s, max)));
 
 const BookSchema = v.object({
   id: Id,
@@ -60,6 +61,9 @@ export function readBackup(text: string): { ok: true; value: Backup } | { ok: fa
   }
   const r = v.safeParse(BackupSchema, raw);
   if (!r.success) return { ok: false, message: "That backup file is damaged or from another app, so nothing was changed." };
+  // A real log has a few placements per book; far more would only make replay slow on every load.
+  const moves = r.output.log.reduce((n, e) => n + (e.t === 'cmp' ? 0 : 1), 0);
+  if (moves > r.output.books.length * 20 + 1000) return { ok: false, message: "That backup file doesn't look right, so nothing was changed." };
   const ids = new Set<string>();
   for (const b of r.output.books) {
     if (ids.has(b.id)) return { ok: false, message: 'That backup file lists a book twice, so nothing was changed.' };

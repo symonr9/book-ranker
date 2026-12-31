@@ -63,9 +63,8 @@ export class CoverLoader {
 
   /** Ask for covers; the first books in the list load first. */
   want(books: Book[]): void {
-    const queued = new Set(this.queue.map((b) => b.id));
-    const fresh = books.filter((b) => !queued.has(b.id));
-    this.queue = [...fresh, ...this.queue];
+    const wanted = new Set(books.map((b) => b.id));
+    this.queue = [...books, ...this.queue.filter((b) => !wanted.has(b.id))];
     void this.pump();
   }
 

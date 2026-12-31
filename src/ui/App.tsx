@@ -7,7 +7,7 @@ import { answer, placeAt, tie, view } from '../rank/session';
 import { picksLeft } from '../rank/search';
 import { askPersist, type Store } from '../store/db';
 import { makeBackup, readBackup } from '../store/backup';
-import type { Book, Filter, TopN } from '../types';
+import type { Book, Entry, Filter, TopN } from '../types';
 import { Cover, CoversProvider, useCoverLoader } from './covers';
 import { Dialog } from './Dialog';
 import { ImportDialog, type ImportChoice } from './ImportDialog';
@@ -25,7 +25,8 @@ export function App({ store }: { store: Store }) {
   const [mode, setMode] = useState<'h2h' | 'pick'>('h2h');
   const [topN, setTopN] = useState<TopN>(0);
   const [moving, setMoving] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<'' | 'import' | 'share' | 'out' | 'clear'>('');
+  const [dialog, setDialog] = useState<'' | 'import' | 'share' | 'out' | 'clear' | 'restore'>('');
+  const [restoring, setRestoring] = useState<{ books: Book[]; log: Entry[] } | null>(null);
   const [status, setStatus] = useState('');
   const restoreRef = useRef<HTMLInputElement>(null);
 
@@ -35,6 +36,7 @@ export function App({ store }: { store: Store }) {
   const turn = v.turn;
   const pending = turn ? byId.get(turn.id) : undefined;
   const opponent = turn && turn.vs >= 0 ? byId.get(v.visible[turn.vs]!) : undefined;
+  const locked = lib.readOnly || !lib.ready;
   const placing = !!moving || (mode === 'pick' && !!pending);
   const subject = moving ? byId.get(moving) : pending;
 
@@ -63,7 +65,7 @@ export function App({ store }: { store: Store }) {
   // ← and → pick, anywhere on the page, unless a dialog is open or a field has focus.
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e) => {
-    if (!turn || !opponent || placing || mode !== 'h2h' || dialog || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!turn || !opponent || placing || mode !== 'h2h' || dialog || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.target as HTMLElement)?.closest?.('input, select, textarea, [popover]')) return;
     if (e.key === 'ArrowLeft') pick('new');
     else if (e.key === 'ArrowRight') pick('old');
@@ -100,19 +102,23 @@ export function App({ store }: { store: Store }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   }
 
-  async function restore(file: File | undefined) {
+  async function restore(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = ''; // so choosing the same file again still works
     if (!file) return;
     const res = readBackup(await file.text());
     if (!res.ok) return announce(res.message);
-    lib.replace({ schema: 1, source: 'import', books: res.value.books, log: res.value.log, coversOn: lib.state.coversOn });
-    announce(`Restored ${res.value.books.length} books.`);
+    setRestoring({ books: res.value.books, log: res.value.log });
+    setDialog('restore');
   }
+
+  const closeMenu = () => document.getElementById('menu')?.hidePopover?.();
 
   // The list only changes when the order does, not on every head-to-head pick, so it is memoized:
   // with thousands of books, re-rendering every row on each tap would make picks feel slow.
   const placeRef = useRef<(k: number) => void>(() => {});
   placeRef.current = place;
-  const listLocked = (!!turn && mode === 'h2h' && !moving) || lib.readOnly;
+  const listLocked = locked;
   const rankIndex = useMemo(() => new Map(r.ranked.map((id, i) => [id, i])), [lib.orderVersion]);
   const list = useMemo(
     () => (
@@ -149,12 +155,23 @@ export function App({ store }: { store: Store }) {
         ))}
       </ol>
     ),
-    [lib.orderVersion, filter, placing, moving, listLocked, label, covers],
+    [lib.orderVersion, filter, placing, moving, listLocked, label],
   );
 
   const s = useMemo(() => surprises(r.ranked, byId), [r, byId, lib.version]);
   const rankedCount = r.ranked.length;
   const demo = lib.state.source === 'demo';
+
+  if (!lib.ready) {
+    return (
+      <main>
+        <h1>Book Ranker</h1>
+        <p class="sub" role="status">
+          Loading your books…
+        </p>
+      </main>
+    );
+  }
 
   return (
     <CoversProvider value={covers}>
@@ -169,7 +186,7 @@ export function App({ store }: { store: Store }) {
             <p>
               <b>This is a demo library</b> of public-domain classics with sample ratings. Import your Goodreads export to rank your own books.
             </p>
-            <button type="button" class="primary" onClick={() => setDialog('import')}>
+            <button type="button" class="primary" disabled={locked} onClick={() => setDialog('import')}>
               Import my Goodreads books
             </button>
           </section>
@@ -202,36 +219,36 @@ export function App({ store }: { store: Store }) {
               <option value={10}>My top 10</option>
             </select>
           </label>
-          <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || lib.readOnly}>
+          <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || locked}>
             Undo
           </button>
           <button type="button" onClick={() => setDialog('share')} disabled={!v.visible.length}>
             Share
           </button>
-          <button type="button" popovertarget="menu" aria-haspopup="menu">
+          <button type="button" popovertarget="menu">
             More
           </button>
-          <div id="menu" popover="auto" class="menu" role="menu">
-            <button type="button" role="menuitem" onClick={() => setDialog('import')}>
+          <div id="menu" popover="auto" class="menu" aria-label="More">
+            <button type="button" disabled={locked} onClick={() => (closeMenu(), setDialog('import'))}>
               {demo ? 'Import Goodreads file' : 'Import a newer Goodreads file'}
             </button>
-            <button type="button" role="menuitem" onClick={backup}>
+            <button type="button" onClick={() => (closeMenu(), backup())}>
               Save a backup file
             </button>
-            <button type="button" role="menuitem" onClick={() => restoreRef.current?.click()}>
+            <button type="button" disabled={locked} onClick={() => (closeMenu(), restoreRef.current?.click())}>
               Restore from backup
             </button>
-            <button type="button" role="menuitem" onClick={() => setDialog('out')}>
+            <button type="button" onClick={() => (closeMenu(), setDialog('out'))}>
               Left out · {r.out.length}
             </button>
-            <button type="button" role="menuitem" onClick={() => lib.setCovers(!covers.on)}>
+            <button type="button" disabled={locked} onClick={() => (closeMenu(), lib.setCovers(!covers.on))}>
               {covers.on ? 'Turn covers off' : 'Turn covers on'}
             </button>
-            <button type="button" role="menuitem" class="danger" onClick={() => setDialog('clear')}>
+            <button type="button" class="danger" disabled={locked} onClick={() => (closeMenu(), setDialog('clear'))}>
               Clear everything
             </button>
           </div>
-          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore((e.currentTarget as HTMLInputElement).files?.[0])} />
+          <input ref={restoreRef} type="file" accept=".json,application/json" class="visually-hidden" tabIndex={-1} onChange={(e) => void restore(e.currentTarget as HTMLInputElement)} />
         </div>
 
         <div class="chips" role="group" aria-label="Filter">
@@ -295,12 +312,16 @@ export function App({ store }: { store: Store }) {
         <section class="panel" aria-label="Which did you like more?">
           {!opponent ? (
             <>
-              <p class="q">Your first book</p>
+              <p class="q">{turn.settled ? 'Your earlier picks already place this book' : label ? `Your first ${label} book` : 'Your first book'}</p>
               <div class="pair one">
-                <button type="button" onClick={() => lib.add(placeAt(r, v, pending.id, 0))} disabled={lib.readOnly}>
+                <button
+                  type="button"
+                  onClick={() => lib.add(placeAt(byId, r, v, pending.id, turn.settled ? turn.bounds.lo : 0))}
+                  disabled={locked}
+                >
                   <Cover book={pending} size="md" />
                   <span class="t">{pending.title}</span>
-                  <span class="a">Tap to put it at #1</span>
+                  <span class="a">Tap to put it at #{turn.settled ? turn.bounds.lo + 1 : 1}</span>
                 </button>
               </div>
             </>
@@ -308,22 +329,22 @@ export function App({ store }: { store: Store }) {
             <>
               <p class="q">Which did you like more?</p>
               <div class="pair">
-                <PairCard book={pending} tag="New book" onPick={() => pick('new')} disabled={lib.readOnly} />
-                <PairCard book={opponent} tag={`Now #${turn.vs + 1}`} onPick={() => pick('old')} disabled={lib.readOnly} />
+                <PairCard book={pending} tag="New book" onPick={() => pick('new')} disabled={locked} />
+                <PairCard book={opponent} tag={`Now #${turn.vs + 1}`} onPick={() => pick('old')} disabled={locked} />
               </div>
             </>
           )}
           <div class="row">
-            <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || lib.readOnly}>
+            <button type="button" onClick={lib.undo} disabled={!lib.state.log.length || locked}>
               Back
             </button>
-            <button type="button" onClick={() => lib.add(tie(r, v))} disabled={!opponent || lib.readOnly}>
+            <button type="button" onClick={() => lib.add(tie(r, v))} disabled={!opponent || locked}>
               Can't decide
             </button>
-            <button type="button" onClick={() => lib.add([{ t: 'later', id: pending.id }])} disabled={v.queue.length < 2 || lib.readOnly}>
+            <button type="button" onClick={() => lib.add([{ t: 'later', id: pending.id }])} disabled={v.queue.length < 2 || locked}>
               Later
             </button>
-            <button type="button" onClick={() => lib.add([{ t: 'out', id: pending.id }])} disabled={lib.readOnly}>
+            <button type="button" onClick={() => lib.add([{ t: 'out', id: pending.id }])} disabled={locked}>
               Leave out
             </button>
           </div>
@@ -386,6 +407,28 @@ export function App({ store }: { store: Store }) {
           <p class="muted">Nothing left out yet.</p>
         )}
       </Dialog>
+      <Dialog open={dialog === 'restore'} title="Replace your ranking?" onClose={() => (setDialog(''), setRestoring(null))}>
+        <p>
+          This backup has {restoring?.books.length ?? 0} books and {restoring?.log.filter((e) => e.t === 'cmp').length ?? 0} picks. It replaces
+          what's in this browser now ({lib.state.books.length} books). Save a backup of the current ranking first if you might want it back.
+        </p>
+        <form method="dialog" class="row">
+          <button value="cancel" autofocus>
+            Keep current ranking
+          </button>
+          <button
+            value="restore"
+            class="primary"
+            onClick={() => {
+              if (!restoring || locked) return;
+              lib.replace({ schema: 1, source: 'import', books: restoring.books, log: restoring.log, coversOn: lib.state.coversOn });
+              announce(`Restored ${restoring.books.length} books.`);
+            }}
+          >
+            Replace with backup
+          </button>
+        </form>
+      </Dialog>
       <Dialog open={dialog === 'clear'} title="Clear everything?" onClose={() => setDialog('')}>
         <p>This deletes your books, ranking and cached covers from this browser. Save a backup file first if you might want them back.</p>
         <form method="dialog" class="row">
@@ -396,8 +439,9 @@ export function App({ store }: { store: Store }) {
             value="clear"
             class="danger"
             onClick={async () => {
+              if (locked) return;
               await store.clear();
-              lib.replace(demoState());
+              lib.replace({ ...demoState(), coversOn: lib.state.coversOn ?? true });
               announce('Cleared. Showing the demo library.');
             }}
           >
@@ -411,7 +455,7 @@ export function App({ store }: { store: Store }) {
   function place(k: number) {
     const id = moving ?? pending?.id;
     if (!id) return;
-    lib.add(placeAt(r, v, id, k));
+    lib.add(placeAt(byId, r, v, id, k));
     setMoving(null);
     announce(`${byId.get(id)?.title ?? 'Book'} placed at #${k + 1}.`);
   }

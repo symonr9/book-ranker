@@ -37,6 +37,9 @@ export function useLibrary(store: Store): Library {
   const rankingRef = useRef<Ranking>(replay(state.books, state.log));
   const knownRef = useRef(new Set(state.books.map((b) => b.id)));
   const stateRef = useRef(state);
+  // No change is accepted until the saved library has loaded, so a tap on the demo can't be
+  // saved over a returning reader's ranking.
+  const canWrite = useRef(false);
 
   // Saves are coalesced: a burst of quick picks writes once. Leaving the page writes at once.
   const pending = useRef<Saved | null>(null);
@@ -86,7 +89,10 @@ export function useLibrary(store: Store): Library {
       const [writer, saved] = await Promise.all([claimWriter(), store.load().catch(() => null)]);
       if (!alive) return;
       setReadOnly(!writer);
+      clearTimeout(timer.current);
+      pending.current = null;
       if (saved) reset(saved);
+      canWrite.current = writer;
       setReady(true);
     })();
     return () => {
@@ -96,7 +102,7 @@ export function useLibrary(store: Store): Library {
 
   const add = useCallback(
     (entries: Entry[]) => {
-      if (readOnly || !entries.length) return;
+      if (!canWrite.current || !entries.length) return;
       const s = { ...stateRef.current, log: [...stateRef.current.log, ...entries] };
       for (const e of entries) applyEntry(rankingRef.current, knownRef.current, e);
       stateRef.current = s;
@@ -109,7 +115,7 @@ export function useLibrary(store: Store): Library {
   );
 
   const undo = useCallback(() => {
-    if (readOnly || !stateRef.current.log.length) return;
+    if (!canWrite.current || !stateRef.current.log.length) return;
     const s = { ...stateRef.current, log: undoLog(stateRef.current.log) };
     reset(s);
     persist(s);
@@ -117,7 +123,7 @@ export function useLibrary(store: Store): Library {
 
   const replace = useCallback(
     (next: Saved) => {
-      if (readOnly) return;
+      if (!canWrite.current) return;
       reset(next);
       persist(next);
     },
@@ -129,7 +135,7 @@ export function useLibrary(store: Store): Library {
       const s = { ...stateRef.current, coversOn: on };
       stateRef.current = s;
       setState(s);
-      if (!readOnly) persist(s);
+      if (canWrite.current) persist(s);
     },
     [persist, readOnly],
   );

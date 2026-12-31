@@ -1,5 +1,6 @@
 import type { Book, Entry } from '../types';
 import { normalizeKey } from '../import/normalize';
+import { replay } from './replay';
 
 export interface MergeResult {
   books: Book[];
@@ -7,8 +8,10 @@ export interface MergeResult {
   added: number;
   /** Old ids that matched a new id by ISBN or title and author (an edition switch). */
   rematched: number;
-  /** Books kept from the old library that are not in the new file. */
+  /** Ranked or left-out books kept from the old library that are not in the new file. */
   missing: number;
+  /** Unranked books not in the new file, dropped (moved to to-read on Goodreads, say). */
+  dropped: number;
 }
 
 function rewrite(e: Entry, map: ReadonlyMap<string, string>): Entry {
@@ -27,7 +30,8 @@ function rewrite(e: Entry, map: ReadonlyMap<string, string>): Entry {
  * - A book whose id vanished but whose ISBN, or normalized title and author, matches a new book
  *   is treated as the same book: Goodreads changes the id when a reader switches edition.
  *   The log is rewritten to the new id so its place is kept.
- * - Other vanished books are kept and marked missing, so nothing ranked disappears silently.
+ * - Other vanished books are kept and marked missing if they were ranked or left out, so nothing
+ *   ranked disappears silently. Unranked ones are dropped, so they stop coming up.
  * - New books join the queue (replay adds every unplaced book to the queue).
  */
 export function mergeImport(oldBooks: readonly Book[], newBooks: readonly Book[], log: readonly Entry[]): MergeResult {
@@ -43,6 +47,9 @@ export function mergeImport(oldBooks: readonly Book[], newBooks: readonly Book[]
   const map = new Map<string, string>();
   const claimed = new Set<string>();
   const kept: Book[] = [];
+  const before = replay(oldBooks, log);
+  const placed = new Set([...before.ranked, ...before.out]);
+  let dropped = 0;
   for (const b of oldBooks) {
     if (newIds.has(b.id)) continue;
     const match =
@@ -53,8 +60,10 @@ export function mergeImport(oldBooks: readonly Book[], newBooks: readonly Book[]
     if (match && !oldIds.has(match) && !claimed.has(match)) {
       map.set(b.id, match);
       claimed.add(match);
-    } else {
+    } else if (placed.has(b.id)) {
       kept.push({ ...b, missing: true });
+    } else {
+      dropped++;
     }
   }
   const books = [...newBooks.map((b) => ({ ...b, missing: undefined })), ...kept];
@@ -65,5 +74,6 @@ export function mergeImport(oldBooks: readonly Book[], newBooks: readonly Book[]
     added,
     rematched: map.size,
     missing: kept.length,
+    dropped,
   };
 }

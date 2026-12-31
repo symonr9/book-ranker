@@ -22,8 +22,10 @@ export interface Turn {
   /** The book being placed. */
   id: string;
   bounds: Bounds;
-  /** Index in the visible list of the book to compare with, or -1 when the list is empty. */
+  /** Index in the visible list of the book to compare with, or -1 when there's no one to compare with. */
   vs: number;
+  /** Earlier answers already fix its place (at visible index bounds.lo); it only needs placing. */
+  settled: boolean;
 }
 
 /**
@@ -58,14 +60,17 @@ export function view(byId: ReadonlyMap<string, Book>, r: Ranking, f: Filter, top
     queue.push(id);
     if (!turn) {
       let vs = -1;
-      if (full && bounds.hi === topN) {
+      const settled = pool.length > 0 && bounds.lo >= bounds.hi;
+      if (settled) {
+        // Placed by earlier answers (after a goal or filter change, say): nothing left to ask.
+      } else if (full && bounds.hi === topN) {
         // Top N goal: first ask whether it beats the book at #N. Most books don't, and leave after one pick.
         vs = topN - 1;
       } else if (pool.length) {
         const ratings = pool.map((x) => byId.get(x)?.rating ?? 0);
         vs = pivot(ratings, byId.get(id)?.rating ?? 0, bounds);
       }
-      turn = { id, bounds, vs };
+      turn = { id, bounds, vs, settled };
     }
   }
   return { visible, queue, below, turn };
@@ -88,16 +93,31 @@ export function answer(r: Ranking, v: View, topN: TopN, winner: 'new' | 'old'): 
   return [cmp, { t: 'place', id: t.id, at: globalIndex(r.ranked, v.visible, b.lo), auto: true }];
 }
 
-/** "Can't decide": settle in the middle of what's still possible. */
+/** "Can't decide": place the book right next to the book it was being compared with. */
 export function tie(r: Ranking, v: View): Entry[] {
   const t = v.turn;
-  if (!t) return [];
-  const k = (t.bounds.lo + t.bounds.hi) >> 1;
+  if (!t || t.vs < 0) return [];
+  const k = Math.min(Math.max(t.vs, t.bounds.lo), t.bounds.hi);
   return [{ t: 'place', id: t.id, at: globalIndex(r.ranked, v.visible, k) }];
 }
 
-/** Put a book at visible position k (pick-a-spot mode, or moving a ranked book). */
-export function placeAt(r: Ranking, v: View, id: string, k: number): Entry[] {
+/**
+ * Where a book goes in the full list when the filtered list is still empty: above the first ranked
+ * book with a lower star rating, so ranking inside a filter doesn't push its books to the bottom.
+ */
+export function emptyFilterIndex(byId: ReadonlyMap<string, Book>, r: Ranking, id: string): number {
+  const rating = byId.get(id)?.rating ?? 0;
+  if (!rating) return r.ranked.length;
+  const i = r.ranked.findIndex((x) => {
+    const s = byId.get(x)?.rating ?? 0;
+    return s > 0 && s < rating;
+  });
+  return i < 0 ? r.ranked.length : i;
+}
+
+/** Put a book at visible position k (pick-a-spot mode, a settled book, or moving a ranked book). */
+export function placeAt(byId: ReadonlyMap<string, Book>, r: Ranking, v: View, id: string, k: number): Entry[] {
+  if (!v.visible.length) return [{ t: 'place', id, at: emptyFilterIndex(byId, r, id) }];
   let at = globalIndex(r.ranked, v.visible, k);
   const from = r.ranked.indexOf(id);
   if (from >= 0 && from < at) at -= 1; // moving down: the book's own slot closes up first

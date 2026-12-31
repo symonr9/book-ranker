@@ -15,6 +15,7 @@ export default tseslint.config(
         { property: 'innerHTML', message: 'Render text with JSX or textContent, never innerHTML.' },
         { property: 'outerHTML', message: 'Render text with JSX or textContent, never outerHTML.' },
         { property: 'insertAdjacentHTML', message: 'Render text with JSX, never HTML strings.' },
+        { property: 'sendBeacon', message: 'No beacons: nothing leaves the device but cover lookups.' },
       ],
       'no-restricted-syntax': [
         'error',
@@ -23,7 +24,13 @@ export default tseslint.config(
         { selector: "CallExpression[callee.name='eval'], NewExpression[callee.name='Function']", message: 'No eval.' },
       ],
       // fetch() is allowed only in the covers module (see the override below).
-      'no-restricted-globals': ['error', { name: 'fetch', message: 'Only src/covers may use the network.' }],
+      'no-restricted-globals': [
+        'error',
+        { name: 'fetch', message: 'Only src/covers may use the network.' },
+        { name: 'XMLHttpRequest', message: 'Only src/covers may use the network.' },
+        { name: 'WebSocket', message: 'Only src/covers may use the network.' },
+        { name: 'EventSource', message: 'Only src/covers may use the network.' },
+      ],
       'no-control-regex': 'off',
     },
   },

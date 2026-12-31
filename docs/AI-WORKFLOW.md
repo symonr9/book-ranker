@@ -28,6 +28,9 @@ slice only, so when a new book pushed #25 down to #26, every book that had lost 
 queue. Facts are now checked against the whole list and then capped at #25. Picks for 2,000 books dropped
 to 2,410. Correctness tests can't catch this kind of bug; a benchmark with a clear expectation can.
 
+## What the code review caught
+A second agent reviewed the code cold and found 10 problems, all fixed with tests: a tap on the demo before saved data loaded could overwrite a returning reader's ranking; a read-only second tab could still clear the database; a book already placed by earlier answers was offered at #1 after a goal change; "Can't decide" placed a book far from the one it was compared with; the first book ranked inside a filter went to the bottom of the full list; Restore replaced everything without asking; re-import kept offering books moved off the read shelf; small tap targets and a menu that stayed open; backup text skipped the control-character cleaning; and the whole list re-rendered on every cover load.
+
 ## Guidance used
 UI follows Google Chrome's [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance/get-started):
 native `<dialog>` and `popover`, `content-visibility` for the long list, one `role="status"` region,

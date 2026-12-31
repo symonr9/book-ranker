@@ -42,9 +42,9 @@ xychart-beta
 ```
 
 ## Numbers
-- **27 KB** of JavaScript gzipped (budget 100 KB, checked in CI).
+- **28 KB** of JavaScript gzipped (budget 100 KB, checked in CI).
 - Lighthouse performance, accessibility and best practices: 95+ required in CI.
-- 27 unit, property and UI tests, plus 6 Playwright tests that run on Chromium, Firefox, WebKit and a phone size, with axe.
+- 32 unit, property and UI tests, plus 6 Playwright tests that run on Chromium, Firefox, WebKit and a phone size, with axe.
 
 ## Run it
 ```sh
